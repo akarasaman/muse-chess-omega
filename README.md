@@ -57,4 +57,4 @@ python -m chess_ai.cli --config config.yaml --iterations 2
 
 ## License
 
-Choose and add a license before publishing or redistributing.
+MIT License. See [LICENSE](LICENSE).
