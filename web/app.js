@@ -15,6 +15,7 @@
   const loadFenEl = $("loadFen");
   const analyzeFenEl = $("analyzeFen");
   const adaptiveFenEl = $("adaptiveFen");
+  const adaptiveModeSelect = $("adaptiveModeSelect");
   const analysisResultEl = $("analysisResult");
 
   if (typeof Chess === "undefined") {
@@ -40,6 +41,9 @@
   let searchHistory = [];
   let adaptiveStage = 0;
   let adaptiveFirst = null;
+  let adaptiveMode = "move";
+  let adaptiveProbe = null;
+  let probeScores = {};
   // v0.3b benchmark metrics from the latest UCI info line.
   let searchMetrics = {
     depth: 0,
@@ -85,7 +89,7 @@
 
   // Start a search only after ucinewgame + isready/readyok, so every
   // measurement begins from the same cleared search state.
-  function startSearch(fen, depth, analysis) {
+  function startSearch(fen, depth, analysis, multipv) {
     analysisMode = analysis;
     engineBusy = true;
     activeSearchFen = fen;
@@ -94,7 +98,8 @@
     engineStateEl.textContent = analysis ? "分析中" : "思考中";
     engineDepthEl.textContent = "探索中";
     render();
-    pendingSearch = { fen, depth };
+    pendingSearch = { fen, depth, multipv: multipv || 1 };
+    probeScores = {};
     engine.postMessage("ucinewgame");
     engine.postMessage("isready");
   }
@@ -178,6 +183,7 @@
     loadFenEl.disabled = engineBusy;
     analyzeFenEl.disabled = engineBusy || !engineReady;
     adaptiveFenEl.disabled = engineBusy || !engineReady;
+    adaptiveModeSelect.disabled = engineBusy;
     if (game.game_over()) {
       setStatus(gameStatus());
     } else if (engineBusy) {
@@ -208,8 +214,9 @@
       } else if (line === "readyok") {
         engineReady = true;
         if (pendingSearch) {
-          const { fen, depth } = pendingSearch;
+          const { fen, depth, multipv } = pendingSearch;
           pendingSearch = null;
+          engine.postMessage("setoption name MultiPV value " + multipv);
           engine.postMessage("position fen " + fen);
           engine.postMessage("go depth " + depth);
         } else {
@@ -227,6 +234,10 @@
         // Only main search info lines carry nodes; currmove/string lines
         // must not overwrite the metrics or the recorded final info line.
         if (!nodes) return;
+        const multipvMatch = line.match(/\bmultipv (\d+)/);
+        const multipvIndex = multipvMatch ? Number(multipvMatch[1]) : 1;
+        if (score && score[1] === "cp") probeScores[multipvIndex] = Number(score[2]);
+        if (multipvIndex > 1) return;
         searchMetrics.lastInfoLine = line;
         const pvMatch = line.match(/\bpv (.+)$/);
         const seldepthMatch = line.match(/\bseldepth (\d+)/);
@@ -298,6 +309,26 @@
     startSearch(game.fen(), Number(engineDepthSelect.value), false);
   }
 
+  function finishAdaptive(finalMove, extended) {
+    const first = adaptiveFirst;
+    const totalNodes = first.nodes + (adaptiveProbe ? adaptiveProbe.nodes : 0);
+    const totalTime = first.time + (adaptiveProbe ? adaptiveProbe.time : 0);
+    adaptiveStage = 0;
+    analysisMode = false;
+    activeSearchFen = null;
+    engineStateEl.textContent = "準備完了";
+    analysisResultEl.textContent =
+      `適応型[${adaptiveMode === "move" ? "Move Agreement" : "Evaluation Stability"}]: D12で終了（延長なし）\n` +
+      `Bestmove: ${finalMove}\n` +
+      `D12評価: ${typeof first.score === "number" ? (first.score / 100).toFixed(2) : first.score}（エンジン視点）\n` +
+      (adaptiveProbe ? `D8プローブ: 候補差 ${adaptiveProbe.margin}cp / ${adaptiveProbe.nodes.toLocaleString()} nodes\n` : "") +
+      `合計Nodes: ${totalNodes.toLocaleString()} / 合計Time: ${totalTime} ms\n` +
+      `History:\n${historySummary(first.history)}`;
+    adaptiveFirst = null;
+    adaptiveProbe = null;
+    render();
+  }
+
   function finishEngineMove(uciMove) {
     if (!engineBusy) return;
     engineBusy = false;
@@ -308,32 +339,41 @@
       if (adaptiveStage === 1 && !stale) {
         const judge = instability(searchHistory);
         adaptiveFirst = {
-          bestmove: uciMove,
-          score: searchMetrics.score,
-          nodes: searchMetrics.nodes,
-          time: searchMetrics.time,
-          history: searchHistory,
-          judge
+          bestmove: uciMove, score: searchMetrics.score,
+          nodes: searchMetrics.nodes, time: searchMetrics.time,
+          history: searchHistory, judge, reasons: []
         };
-        if (judge.unstable) {
-          adaptiveStage = 2;
+        if (judge.unstable) adaptiveFirst.reasons.push("A:不安定");
+        if (adaptiveMode === "eval") {
+          if (searchMetrics.nodes <= 20000) adaptiveFirst.reasons.push("C:低コスト");
+          if (adaptiveFirst.reasons.length) {
+            adaptiveStage = 3;
+            analysisResultEl.textContent =
+              `適応型[Evaluation Stability]: 延長理由 ${adaptiveFirst.reasons.join(" / ")} → D16へ延長中…`;
+            startSearch(fen, 16, true);
+            return;
+          }
+          return finishAdaptive(uciMove, false);
+        }
+        adaptiveStage = 2;
+        analysisResultEl.textContent = "適応型[Move Agreement]: D8 MultiPVプローブ中…";
+        startSearch(fen, 8, true, 2);
+        return;
+      }
+      if (adaptiveStage === 2 && !stale) {
+        const margin = (1 in probeScores && 2 in probeScores)
+          ? Math.abs(probeScores[1] - probeScores[2]) : null;
+        adaptiveProbe = { margin, nodes: searchMetrics.nodes, time: searchMetrics.time,
+                          score1: probeScores[1] ?? null, score2: probeScores[2] ?? null };
+        if (margin !== null && margin <= 5) adaptiveFirst.reasons.push("候補差" + margin + "cp");
+        if (adaptiveFirst.reasons.length) {
+          adaptiveStage = 3;
           analysisResultEl.textContent =
-            `適応型: D12不安定（最善手変化 ${judge.moveChanges}回 / 評価変動 ${(judge.evalSwing / 100).toFixed(2)}）→ D16へ延長中…`;
+            `適応型[Move Agreement]: 延長理由 ${adaptiveFirst.reasons.join(" / ")} → D16へ延長中…`;
           startSearch(fen, 16, true);
           return;
         }
-        adaptiveStage = 0;
-        analysisMode = false;
-        activeSearchFen = null;
-        engineStateEl.textContent = "準備完了";
-        analysisResultEl.textContent =
-          `適応型: D12で安定（最善手変化 ${judge.moveChanges}回 / 評価変動 ${(judge.evalSwing / 100).toFixed(2)}）→ 終了\n` +
-          `Bestmove: ${uciMove}\n` +
-          `Nodes: ${searchMetrics.nodes.toLocaleString()} / Time: ${searchMetrics.time} ms\n` +
-          `History:\n${historySummary(searchHistory)}`;
-        adaptiveFirst = null;
-        render();
-        return;
+        return finishAdaptive(adaptiveFirst.bestmove, false);
       }
       analysisMode = false;
       activeSearchFen = null;
@@ -349,14 +389,17 @@
           `Nodes: ${m.nodes.toLocaleString()} / NPS: ${m.nps.toLocaleString()}\n` +
           `Time: ${m.time} ms\n` +
           `Evaluation: ${evaluation}\n` +
-          (adaptiveStage === 2 && adaptiveFirst
-            ? `適応型: D12不安定（最善手変化 ${adaptiveFirst.judge.moveChanges}回 / 評価変動 ${(adaptiveFirst.judge.evalSwing / 100).toFixed(2)}）→ D16延長\n` +
-              `D12 Bestmove: ${adaptiveFirst.bestmove} / 合計Nodes: ${(adaptiveFirst.nodes + m.nodes).toLocaleString()} / 合計Time: ${adaptiveFirst.time + m.time} ms\n`
+          (adaptiveStage === 3 && adaptiveFirst
+            ? `適応型[${adaptiveMode === "move" ? "Move Agreement" : "Evaluation Stability"}]: 延長理由 ${adaptiveFirst.reasons.join(" / ")} → D16延長\n` +
+              `D12 Bestmove: ${adaptiveFirst.bestmove} / D12評価: ${typeof adaptiveFirst.score === "number" ? (adaptiveFirst.score / 100).toFixed(2) : adaptiveFirst.score}\n` +
+              (adaptiveProbe ? `D8プローブ: 候補差 ${adaptiveProbe.margin}cp / ${adaptiveProbe.nodes.toLocaleString()} nodes\n` : "") +
+              `合計Nodes: ${(adaptiveFirst.nodes + (adaptiveProbe ? adaptiveProbe.nodes : 0) + m.nodes).toLocaleString()} / 合計Time: ${adaptiveFirst.time + (adaptiveProbe ? adaptiveProbe.time : 0) + m.time} ms\n`
             : "") +
           `Info: ${m.lastInfoLine || "—"}\n` +
           `History:\n${historySummary(searchHistory)}`;
         adaptiveStage = 0;
         adaptiveFirst = null;
+        adaptiveProbe = null;
       }
       render();
       return;
@@ -445,6 +488,7 @@
     pendingSearch = null;
     adaptiveStage = 0;
     adaptiveFirst = null;
+    adaptiveProbe = null;
     engineBusy = false;
     activeSearchFen = null;
     game.reset();
@@ -514,6 +558,8 @@
     if (!fen) return;
     adaptiveStage = 1;
     adaptiveFirst = null;
+    adaptiveProbe = null;
+    adaptiveMode = adaptiveModeSelect.value;
     analysisResultEl.textContent = "適応型: D12探索中…";
     startSearch(fen, 12, true);
   });
