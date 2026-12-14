@@ -11,6 +11,10 @@
   const engineEvalEl = $("engineEval");
   const resetEl = $("reset");
   const undoEl = $("undo");
+  const fenInputEl = $("fenInput");
+  const loadFenEl = $("loadFen");
+  const analyzeFenEl = $("analyzeFen");
+  const analysisResultEl = $("analysisResult");
 
   if (typeof Chess === "undefined") {
     statusEl.textContent = "chess.jsを読み込めません。通信状態を確認してください。";
@@ -27,6 +31,8 @@
   let activeSearchFen = null;
   let searchEpoch = 0;
   let activeSearchEpoch = -1;
+  // v0.3d Position Lab: analysis searches never apply a move to the game.
+  let analysisMode = false;
   // v0.3b benchmark metrics from the latest UCI info line.
   let searchMetrics = {
     depth: 0,
@@ -113,6 +119,8 @@
     renderHistory();
     undoEl.disabled = game.history().length === 0 || engineBusy;
     engineDepthSelect.disabled = engineBusy;
+    loadFenEl.disabled = engineBusy;
+    analyzeFenEl.disabled = engineBusy || !engineReady;
     if (game.game_over()) {
       setStatus(gameStatus());
     } else if (engineBusy) {
@@ -201,6 +209,7 @@
 
   function askEngine() {
     if (!engineReady || engineBusy || game.game_over() || game.turn() !== "b") return;
+    analysisMode = false;
     engineBusy = true;
     activeSearchFen = game.fen();
     activeSearchEpoch = searchEpoch;
@@ -219,6 +228,27 @@
   function finishEngineMove(uciMove) {
     if (!engineBusy) return;
     engineBusy = false;
+
+    if (analysisMode) {
+      analysisMode = false;
+      const stale = activeSearchEpoch !== searchEpoch;
+      activeSearchFen = null;
+      engineStateEl.textContent = "準備完了";
+      if (!stale) {
+        const m = searchMetrics;
+        const evaluation = typeof m.score === "number"
+          ? (m.score / 100).toFixed(2) + "（エンジン視点）"
+          : String(m.score);
+        analysisResultEl.textContent =
+          `Bestmove: ${uciMove}\n` +
+          `Depth: ${m.depth} / Side: ${m.side === "w" ? "白" : "黒"}\n` +
+          `Nodes: ${m.nodes.toLocaleString()} / NPS: ${m.nps.toLocaleString()}\n` +
+          `Time: ${m.time} ms\n` +
+          `Evaluation: ${evaluation}`;
+      }
+      render();
+      return;
+    }
 
     // Ignore results belonging to a position that has since changed.
     if (activeSearchEpoch !== searchEpoch || activeSearchFen !== game.fen()) {
@@ -299,6 +329,7 @@
   resetEl.addEventListener("click", () => {
     if (engine && engineBusy) engine.postMessage("stop");
     searchEpoch += 1;
+    analysisMode = false;
     engineBusy = false;
     activeSearchFen = null;
     game.reset();
@@ -323,6 +354,54 @@
     }
     clearSelection();
     render();
+  });
+
+  function readFenInput() {
+    const fen = fenInputEl.value.trim();
+    if (!fen) return null;
+    const validation = new Chess().validate_fen(fen);
+    if (!validation.valid) {
+      analysisResultEl.textContent = "FENが不正です: " + validation.error;
+      return null;
+    }
+    return fen;
+  }
+
+  loadFenEl.addEventListener("click", () => {
+    if (engineBusy) return;
+    const fen = readFenInput();
+    if (!fen) {
+      if (!fenInputEl.value.trim()) analysisResultEl.textContent = "FENを入力してください。";
+      return;
+    }
+    searchEpoch += 1;
+    game.load(fen);
+    clearSelection();
+    engineDepthEl.textContent = "待機中";
+    engineEvalEl.textContent = "—";
+    analysisResultEl.textContent = "局面を読み込みました。Analyzeで探索できます（着手は反映されません）。";
+    render();
+    setStatus(game.turn() === "w" ? "白の番です" : "黒の番です（Analyzeで探索、または白の手番まで進めてください）");
+  });
+
+  analyzeFenEl.addEventListener("click", () => {
+    if (!engineReady || engineBusy) return;
+    // Analyze the FEN in the input; with an empty input, analyze the board.
+    const fen = fenInputEl.value.trim() ? readFenInput() : game.fen();
+    if (!fen) return;
+    analysisMode = true;
+    engineBusy = true;
+    activeSearchFen = fen;
+    activeSearchEpoch = searchEpoch;
+    searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side: fen.split(/\s+/)[1] || "w" };
+    engineStateEl.textContent = "分析中";
+    engineDepthEl.textContent = "探索中";
+    analysisResultEl.textContent = "探索中…";
+    render();
+    const depth = Number(engineDepthSelect.value);
+    engine.postMessage("ucinewgame");
+    engine.postMessage("position fen " + fen);
+    engine.postMessage("go depth " + depth);
   });
 
   render();

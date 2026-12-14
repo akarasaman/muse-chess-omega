@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10151d">
   <title>MUSE CHESS OMEGA</title>
-  <link rel="stylesheet" href="style.css?v=0.3c">
+  <link rel="stylesheet" href="style.css?v=0.3d">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 </head>
 <body>
@@ -35,6 +35,14 @@
         <div class="stat"><span>探索深度</span><b><select id="engineDepthSelect" aria-label="探索深度"><option value="12">12</option><option value="14" selected>14</option><option value="16">16</option></select></b></div>
         <div class="stat"><span>探索</span><b id="engineDepth">—</b></div>
         <div class="stat"><span>評価</span><b id="engineEval">—</b></div>
+        <h2>Position Lab</h2>
+        <label class="fen-label" for="fenInput">FEN入力</label>
+        <textarea id="fenInput" rows="3" spellcheck="false" placeholder="r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"></textarea>
+        <div class="controls">
+          <button id="loadFen" type="button">Load FEN</button>
+          <button id="analyzeFen" type="button">Analyze</button>
+        </div>
+        <div class="analysis-result" id="analysisResult" aria-live="polite">測定結果はここに表示されます。Analyzeは対局盤面に着手を反映しません。</div>
         <h2>棋譜</h2>
         <ol id="history"></ol>
         <p class="note">Stockfishは外部CDNから初回読み込みされます。通信環境によって起動に時間がかかる場合があります。</p>
@@ -42,6 +50,6 @@
     </section>
     <footer>Stockfish is distributed under GPL-3.0. Engine: Stockfish.js · Lite single-threaded build.</footer>
   </main>
-  <script src="app.js?v=0.3c"></script>
+  <script src="app.js?v=0.3d"></script>
 </body>
 </html>

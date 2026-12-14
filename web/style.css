@@ -44,3 +44,6 @@ footer { padding: 16px 2px 0; font-size: 11px; line-height: 1.5; }
   .board-wrap, aside { padding: 10px; }
   .piece { font-size: clamp(24px, 9vw, 48px); }
 }
+.fen-label { display: block; margin: 4px 0 6px; color: #a9b8ca; font-size: 13px; }
+#fenInput { width: 100%; box-sizing: border-box; padding: 9px; border: 1px solid #40536d; border-radius: 8px; background: #10151d; color: #e8edf5; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.analysis-result { margin-top: 12px; padding: 11px; border: 1px solid #2a394d; border-radius: 8px; background: #10151d; color: #c9d6e6; font-size: 13px; line-height: 1.7; white-space: pre-line; word-break: break-all; }
