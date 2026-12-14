@@ -171,8 +171,8 @@
     engineDepthEl.textContent = "探索中";
     render();
     engine.postMessage("position fen " + activeSearchFen);
-    // Fixed, mobile-friendly search depth for the first integration.
-    engine.postMessage("go depth 12");
+    // v0.3a search-depth test: depth 14 (was 12 in v0.2).
+    engine.postMessage("go depth 14");
   }
 
   function finishEngineMove(uciMove) {

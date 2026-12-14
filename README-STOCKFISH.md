@@ -21,7 +21,7 @@ This is a single-threaded lite engine intended to avoid SharedArrayBuffer / cros
 ## Controls
 - Human plays White.
 - Stockfish plays Black.
-- Search is limited to depth 12 in this first integration.
+- Search is limited to depth 14 (v0.3a depth test; v0.2 used depth 12).
 - Undo removes the last full turn when possible.
 - Reset returns to the initial position.
 
