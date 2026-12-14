@@ -7,6 +7,7 @@
   const historyEl = $("history");
   const engineStateEl = $("engineState");
   const engineDepthEl = $("engineDepth");
+  const engineDepthSelect = $("engineDepthSelect");
   const engineEvalEl = $("engineEval");
   const resetEl = $("reset");
   const undoEl = $("undo");
@@ -111,6 +112,7 @@
     renderBoard();
     renderHistory();
     undoEl.disabled = game.history().length === 0 || engineBusy;
+    engineDepthSelect.disabled = engineBusy;
     if (game.game_over()) {
       setStatus(gameStatus());
     } else if (engineBusy) {
@@ -206,9 +208,12 @@
     engineStateEl.textContent = "思考中";
     engineDepthEl.textContent = "探索中";
     render();
+    // v0.3c: depth from the UI; ucinewgame clears hash/search state so
+    // depth comparisons on the same position start from the same state.
+    const depth = Number(engineDepthSelect.value);
+    engine.postMessage("ucinewgame");
     engine.postMessage("position fen " + activeSearchFen);
-    // v0.3a search-depth test: depth 14 (was 12 in v0.2).
-    engine.postMessage("go depth 14");
+    engine.postMessage("go depth " + depth);
   }
 
   function finishEngineMove(uciMove) {
