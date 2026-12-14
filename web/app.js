@@ -33,6 +33,7 @@
   let activeSearchEpoch = -1;
   // v0.3d Position Lab: analysis searches never apply a move to the game.
   let analysisMode = false;
+  let pendingSearch = null;
   // v0.3b benchmark metrics from the latest UCI info line.
   let searchMetrics = {
     depth: 0,
@@ -40,8 +41,29 @@
     nps: 0,
     time: 0,
     score: null,
-    side: null
+    side: null,
+    lastInfoLine: null
   };
+
+  function resetSearchMetrics(side) {
+    searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side, lastInfoLine: null };
+  }
+
+  // Start a search only after ucinewgame + isready/readyok, so every
+  // measurement begins from the same cleared search state.
+  function startSearch(fen, depth, analysis) {
+    analysisMode = analysis;
+    engineBusy = true;
+    activeSearchFen = fen;
+    activeSearchEpoch = searchEpoch;
+    resetSearchMetrics(fen.split(/\s+/)[1] || "w");
+    engineStateEl.textContent = analysis ? "分析中" : "思考中";
+    engineDepthEl.textContent = "探索中";
+    render();
+    pendingSearch = { fen, depth };
+    engine.postMessage("ucinewgame");
+    engine.postMessage("isready");
+  }
 
   // jsDelivr refuses the stockfish package (size limit), so load the same
   // pinned build from unpkg. A Worker must be same-origin, so start it from
@@ -150,17 +172,29 @@
         engine.postMessage("isready");
       } else if (line === "readyok") {
         engineReady = true;
-        engineStateEl.textContent = "準備完了";
-        engineDepthEl.textContent = "待機中";
-        setStatus("準備完了。白番から開始できます。");
+        if (pendingSearch) {
+          const { fen, depth } = pendingSearch;
+          pendingSearch = null;
+          engine.postMessage("position fen " + fen);
+          engine.postMessage("go depth " + depth);
+        } else {
+          engineStateEl.textContent = "準備完了";
+          engineDepthEl.textContent = "待機中";
+          setStatus("準備完了。白番から開始できます。");
+          render();
+        }
       } else if (line.startsWith("info ")) {
         const depth = line.match(/\bdepth (\d+)/);
         const score = line.match(/\bscore (cp|mate) (-?\d+)/);
         const nodes = line.match(/\bnodes (\d+)/);
         const nps = line.match(/\bnps (\d+)/);
         const time = line.match(/\btime (\d+)/);
+        // Only main search info lines carry nodes; currmove/string lines
+        // must not overwrite the metrics or the recorded final info line.
+        if (!nodes) return;
+        searchMetrics.lastInfoLine = line;
         if (depth) searchMetrics.depth = Number(depth[1]);
-        if (nodes) searchMetrics.nodes = Number(nodes[1]);
+        searchMetrics.nodes = Number(nodes[1]);
         if (nps) searchMetrics.nps = Number(nps[1]);
         if (time) searchMetrics.time = Number(time[1]);
         if (score) {
@@ -171,8 +205,7 @@
               ? `Mate ${value}`
               : `${(value / 100).toFixed(2)}（エンジン視点）`;
         }
-        // Ignore "info string ..." lines, which carry no search metrics.
-        if (depth || nodes) {
+        {
           const formatNumber = (n) =>
             n >= 1000000
               ? (n / 1000000).toFixed(2) + "M"
@@ -209,20 +242,7 @@
 
   function askEngine() {
     if (!engineReady || engineBusy || game.game_over() || game.turn() !== "b") return;
-    analysisMode = false;
-    engineBusy = true;
-    activeSearchFen = game.fen();
-    activeSearchEpoch = searchEpoch;
-    searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side: game.turn() };
-    engineStateEl.textContent = "思考中";
-    engineDepthEl.textContent = "探索中";
-    render();
-    // v0.3c: depth from the UI; ucinewgame clears hash/search state so
-    // depth comparisons on the same position start from the same state.
-    const depth = Number(engineDepthSelect.value);
-    engine.postMessage("ucinewgame");
-    engine.postMessage("position fen " + activeSearchFen);
-    engine.postMessage("go depth " + depth);
+    startSearch(game.fen(), Number(engineDepthSelect.value), false);
   }
 
   function finishEngineMove(uciMove) {
@@ -244,7 +264,8 @@
           `Depth: ${m.depth} / Side: ${m.side === "w" ? "白" : "黒"}\n` +
           `Nodes: ${m.nodes.toLocaleString()} / NPS: ${m.nps.toLocaleString()}\n` +
           `Time: ${m.time} ms\n` +
-          `Evaluation: ${evaluation}`;
+          `Evaluation: ${evaluation}\n` +
+          `Info: ${m.lastInfoLine || "—"}`;
       }
       render();
       return;
@@ -330,6 +351,7 @@
     if (engine && engineBusy) engine.postMessage("stop");
     searchEpoch += 1;
     analysisMode = false;
+    pendingSearch = null;
     engineBusy = false;
     activeSearchFen = null;
     game.reset();
@@ -389,19 +411,8 @@
     // Analyze the FEN in the input; with an empty input, analyze the board.
     const fen = fenInputEl.value.trim() ? readFenInput() : game.fen();
     if (!fen) return;
-    analysisMode = true;
-    engineBusy = true;
-    activeSearchFen = fen;
-    activeSearchEpoch = searchEpoch;
-    searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side: fen.split(/\s+/)[1] || "w" };
-    engineStateEl.textContent = "分析中";
-    engineDepthEl.textContent = "探索中";
     analysisResultEl.textContent = "探索中…";
-    render();
-    const depth = Number(engineDepthSelect.value);
-    engine.postMessage("ucinewgame");
-    engine.postMessage("position fen " + fen);
-    engine.postMessage("go depth " + depth);
+    startSearch(fen, Number(engineDepthSelect.value), true);
   });
 
   render();
