@@ -1,42 +1,63 @@
 (() => {
   "use strict";
 
+  const $ = (id) => document.getElementById(id);
+  const statusEl = $("status");
+  const boardEl = $("board");
+  const historyEl = $("history");
+  const engineStateEl = $("engineState");
+  const engineDepthEl = $("engineDepth");
+  const engineEvalEl = $("engineEval");
+  const resetEl = $("reset");
+  const undoEl = $("undo");
+
   if (typeof Chess === "undefined") {
-    document.getElementById("status").textContent =
-      "chess.jsを読み込めません。通信状態を確認して再読み込みしてください。";
+    statusEl.textContent = "chess.jsを読み込めません。通信状態を確認してください。";
+    engineStateEl.textContent = "利用不可";
     return;
   }
 
   const game = new Chess();
-  const boardEl = document.getElementById("board");
-  const statusEl = document.getElementById("status");
-  const historyEl = document.getElementById("history");
-  const resetEl = document.getElementById("reset");
-  const undoEl = document.getElementById("undo");
-
   let selectedSquare = null;
   let legalTargets = [];
+  let engine = null;
+  let engineReady = false;
+  let engineBusy = false;
+  let activeSearchFen = null;
+  let searchEpoch = 0;
+  let activeSearchEpoch = -1;
+
+  // jsDelivr refuses the stockfish package (size limit), so load the same
+  // pinned build from unpkg. A Worker must be same-origin, so start it from
+  // a Blob that importScripts the engine; stockfish.js finds its .wasm from
+  // the URL in the worker URL's #hash.
+  const STOCKFISH_BASE =
+    "https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single";
 
   const glyph = {
     w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
     b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }
   };
 
-  function getStatusText() {
-    const side = game.turn() === "w" ? "白" : "黒";
+  function setStatus(message) {
+    statusEl.textContent = message;
+  }
 
-    if (game.in_checkmate()) {
-      return `チェックメイト — ${side === "白" ? "黒" : "白"}の勝ち`;
-    }
+  function clearSelection() {
+    selectedSquare = null;
+    legalTargets = [];
+  }
+
+  function gameStatus() {
+    if (game.in_checkmate()) return "チェックメイト — " + (game.turn() === "w" ? "Stockfish" : "あなた") + "の勝ち";
     if (game.in_draw()) return "引き分け";
-    if (game.in_check()) return `${side}の番です — チェック`;
-    return `${side}の番です`;
+    if (game.in_check()) return (game.turn() === "w" ? "あなた" : "Stockfish") + "はチェックされています";
+    return game.turn() === "w" ? "あなたの番です（白）" : "Stockfishの番です（黒）";
   }
 
   function renderHistory() {
     historyEl.innerHTML = "";
     const moves = game.history();
-
     for (let i = 0; i < moves.length; i += 2) {
       const li = document.createElement("li");
       li.textContent = `${Math.floor(i / 2) + 1}. ${moves[i]}${moves[i + 1] ? "  " + moves[i + 1] : ""}`;
@@ -79,23 +100,126 @@
 
   function render() {
     renderBoard();
-    statusEl.textContent = getStatusText();
     renderHistory();
-    undoEl.disabled = game.history().length === 0;
+    undoEl.disabled = game.history().length === 0 || engineBusy;
+    if (game.game_over()) {
+      setStatus(gameStatus());
+    } else if (engineBusy) {
+      setStatus("Stockfishが思考中…");
+    } else if (game.turn() === "w") {
+      setStatus(gameStatus());
+    }
   }
 
-  function clearSelection() {
-    selectedSquare = null;
-    legalTargets = [];
+  function initEngine() {
+    try {
+      const boot = URL.createObjectURL(new Blob(
+        [`importScripts("${STOCKFISH_BASE}.js");`],
+        { type: "application/javascript" }
+      ));
+      engine = new Worker(`${boot}#${encodeURIComponent(`${STOCKFISH_BASE}.wasm`)}`);
+    } catch (error) {
+      engineStateEl.textContent = "起動失敗";
+      setStatus("エンジンを起動できません。Safariで再読み込みしてください。");
+      return;
+    }
+
+    engine.onmessage = (event) => {
+      const line = String(event.data || "");
+
+      if (line === "uciok") {
+        engine.postMessage("isready");
+      } else if (line === "readyok") {
+        engineReady = true;
+        engineStateEl.textContent = "準備完了";
+        engineDepthEl.textContent = "待機中";
+        setStatus("準備完了。白番から開始できます。");
+      } else if (line.startsWith("info ")) {
+        const depth = line.match(/\bdepth (\d+)/);
+        const score = line.match(/\bscore (cp|mate) (-?\d+)/);
+        if (depth) engineDepthEl.textContent = depth[1];
+        if (score) {
+          const value = Number(score[2]);
+          engineEvalEl.textContent = score[1] === "mate"
+            ? `Mate ${value}`
+            : `${(value / 100).toFixed(2)}（黒視点ではなくエンジン視点）`;
+        }
+      } else if (line.startsWith("bestmove ")) {
+        const uciMove = line.split(/\s+/)[1];
+        finishEngineMove(uciMove);
+      }
+    };
+
+    engine.onerror = () => {
+      engineBusy = false;
+      engineReady = false;
+      engineStateEl.textContent = "読み込みエラー";
+      setStatus("Stockfishの読み込みに失敗しました。ページを再読み込みしてください。");
+      render();
+    };
+
+    engineStateEl.textContent = "ダウンロード中";
+    engine.postMessage("uci");
+  }
+
+  function askEngine() {
+    if (!engineReady || engineBusy || game.game_over() || game.turn() !== "b") return;
+    engineBusy = true;
+    activeSearchFen = game.fen();
+    activeSearchEpoch = searchEpoch;
+    engineStateEl.textContent = "思考中";
+    engineDepthEl.textContent = "探索中";
+    render();
+    engine.postMessage("position fen " + activeSearchFen);
+    // Fixed, mobile-friendly search depth for the first integration.
+    engine.postMessage("go depth 12");
+  }
+
+  function finishEngineMove(uciMove) {
+    if (!engineBusy) return;
+    engineBusy = false;
+
+    // Ignore results belonging to a position that has since changed.
+    if (activeSearchEpoch !== searchEpoch || activeSearchFen !== game.fen()) {
+      activeSearchFen = null;
+      render();
+      return;
+    }
+    activeSearchFen = null;
+
+    if (!uciMove || uciMove === "(none)") {
+      engineStateEl.textContent = "待機中";
+      render();
+      return;
+    }
+
+    // Ignore a stale result if the user reset or undid during search.
+    const result = game.move({
+      from: uciMove.slice(0, 2),
+      to: uciMove.slice(2, 4),
+      promotion: uciMove.length > 4 ? uciMove[4] : "q"
+    });
+
+    if (!result) {
+      engineStateEl.textContent = "手の適用に失敗";
+      setStatus("AIの着手を反映できませんでした。ページを再読み込みしてください。");
+      render();
+      return;
+    }
+
+    engineStateEl.textContent = "準備完了";
+    engineDepthEl.textContent = "完了";
+    clearSelection();
+    render();
   }
 
   function onSquareClick(square) {
-    if (game.game_over()) return;
+    if (!engineReady || engineBusy || game.game_over() || game.turn() !== "w") return;
 
     const piece = game.get(square);
 
     if (selectedSquare === null) {
-      if (piece && piece.color === game.turn()) {
+      if (piece && piece.color === "w") {
         selectedSquare = square;
         legalTargets = game.moves({ square, verbose: true }).map(move => move.to);
       }
@@ -109,7 +233,6 @@
       return;
     }
 
-    // chess.js 0.10.3 API. Illegal moves return null.
     const move = game.move({
       from: selectedSquare,
       to: square,
@@ -118,28 +241,49 @@
 
     if (move) {
       clearSelection();
-    } else if (piece && piece.color === game.turn()) {
-      // Allow selecting another piece of the side to move.
+      render();
+      if (!game.game_over()) askEngine();
+      return;
+    }
+
+    if (piece && piece.color === "w") {
       selectedSquare = square;
       legalTargets = game.moves({ square, verbose: true }).map(item => item.to);
     } else {
       clearSelection();
     }
-
     render();
   }
 
   resetEl.addEventListener("click", () => {
+    if (engine && engineBusy) engine.postMessage("stop");
+    searchEpoch += 1;
+    engineBusy = false;
+    activeSearchFen = null;
     game.reset();
     clearSelection();
+    engineDepthEl.textContent = "待機中";
+    engineEvalEl.textContent = "—";
     render();
+    if (engineReady) {
+      engineStateEl.textContent = "準備完了";
+      setStatus("白番から開始できます。");
+    }
   });
 
   undoEl.addEventListener("click", () => {
-    game.undo();
+    if (engineBusy) return;
+    // Undo the engine reply and the user's preceding move, if present.
+    if (game.turn() === "w" && game.history().length >= 2) {
+      game.undo();
+      game.undo();
+    } else if (game.history().length > 0) {
+      game.undo();
+    }
     clearSelection();
     render();
   });
 
   render();
+  initEngine();
 })();

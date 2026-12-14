@@ -12,15 +12,15 @@
   <main class="shell">
     <header>
       <div>
-        <p class="eyebrow">RESEARCH PROJECT</p>
+        <p class="eyebrow">ENGINE INTEGRATION · PHASE 1</p>
         <h1>MUSE CHESS OMEGA</h1>
       </div>
-      <span class="pill">V0.1 · STABLE BOARD</span>
+      <span class="pill">STOCKFISH MODE</span>
     </header>
 
     <section class="layout">
       <div class="board-wrap">
-        <div class="status" id="status" aria-live="polite">白の番です</div>
+        <div class="status" id="status" aria-live="polite">エンジンを準備しています…</div>
         <div id="board" class="board" role="group" aria-label="チェス盤"></div>
         <div class="controls">
           <button id="reset" type="button">最初から</button>
@@ -29,14 +29,17 @@
       </div>
 
       <aside>
-        <h2>対局情報</h2>
-        <div class="stat"><span>モード</span><b>人間同士</b></div>
-        <div class="stat"><span>AI</span><b>未接続</b></div>
+        <h2>エンジン状態</h2>
+        <div class="stat"><span>対局</span><b>あなた（白） vs Stockfish（黒）</b></div>
+        <div class="stat"><span>エンジン</span><b id="engineState">起動中</b></div>
+        <div class="stat"><span>探索</span><b id="engineDepth">—</b></div>
+        <div class="stat"><span>評価</span><b id="engineEval">—</b></div>
         <h2>棋譜</h2>
         <ol id="history"></ol>
-        <p class="note">この段階では盤面と合法手の動作を確認します。AIエンジンは次の段階で接続します。</p>
+        <p class="note">Stockfishは外部CDNから初回読み込みされます。通信環境によって起動に時間がかかる場合があります。</p>
       </aside>
     </section>
+    <footer>Stockfish is distributed under GPL-3.0. Engine: Stockfish.js · Lite single-threaded build.</footer>
   </main>
   <script src="app.js"></script>
 </body>
