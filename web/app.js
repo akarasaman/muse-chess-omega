@@ -26,6 +26,15 @@
   let activeSearchFen = null;
   let searchEpoch = 0;
   let activeSearchEpoch = -1;
+  // v0.3b benchmark metrics from the latest UCI info line.
+  let searchMetrics = {
+    depth: 0,
+    nodes: 0,
+    nps: 0,
+    time: 0,
+    score: null,
+    side: null
+  };
 
   // jsDelivr refuses the stockfish package (size limit), so load the same
   // pinned build from unpkg. A Worker must be same-origin, so start it from
@@ -137,15 +146,41 @@
       } else if (line.startsWith("info ")) {
         const depth = line.match(/\bdepth (\d+)/);
         const score = line.match(/\bscore (cp|mate) (-?\d+)/);
-        if (depth) engineDepthEl.textContent = depth[1];
+        const nodes = line.match(/\bnodes (\d+)/);
+        const nps = line.match(/\bnps (\d+)/);
+        const time = line.match(/\btime (\d+)/);
+        if (depth) searchMetrics.depth = Number(depth[1]);
+        if (nodes) searchMetrics.nodes = Number(nodes[1]);
+        if (nps) searchMetrics.nps = Number(nps[1]);
+        if (time) searchMetrics.time = Number(time[1]);
         if (score) {
           const value = Number(score[2]);
-          engineEvalEl.textContent = score[1] === "mate"
-            ? `Mate ${value}`
-            : `${(value / 100).toFixed(2)}（黒視点ではなくエンジン視点）`;
+          searchMetrics.score = score[1] === "mate" ? `mate ${value}` : value;
+          engineEvalEl.textContent =
+            score[1] === "mate"
+              ? `Mate ${value}`
+              : `${(value / 100).toFixed(2)}（エンジン視点）`;
+        }
+        // Ignore "info string ..." lines, which carry no search metrics.
+        if (depth || nodes) {
+          const formatNumber = (n) =>
+            n >= 1000000
+              ? (n / 1000000).toFixed(2) + "M"
+              : n >= 1000
+                ? (n / 1000).toFixed(1) + "k"
+                : String(n);
+          engineDepthEl.textContent =
+            `D${searchMetrics.depth} | ` +
+            `${formatNumber(searchMetrics.nodes)} nodes | ` +
+            `${formatNumber(searchMetrics.nps)} NPS | ` +
+            `${searchMetrics.time} ms`;
         }
       } else if (line.startsWith("bestmove ")) {
         const uciMove = line.split(/\s+/)[1];
+        console.log("MUSE BENCHMARK:", {
+          ...searchMetrics,
+          bestmove: uciMove
+        });
         finishEngineMove(uciMove);
       }
     };
@@ -167,6 +202,7 @@
     engineBusy = true;
     activeSearchFen = game.fen();
     activeSearchEpoch = searchEpoch;
+    searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side: game.turn() };
     engineStateEl.textContent = "思考中";
     engineDepthEl.textContent = "探索中";
     render();
@@ -208,7 +244,7 @@
     }
 
     engineStateEl.textContent = "準備完了";
-    engineDepthEl.textContent = "完了";
+    // Keep the final search metrics on screen for the v0.3b benchmark.
     clearSelection();
     render();
   }
