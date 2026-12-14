@@ -14,6 +14,7 @@
   const fenInputEl = $("fenInput");
   const loadFenEl = $("loadFen");
   const analyzeFenEl = $("analyzeFen");
+  const adaptiveFenEl = $("adaptiveFen");
   const analysisResultEl = $("analysisResult");
 
   if (typeof Chess === "undefined") {
@@ -34,6 +35,11 @@
   // v0.3d Position Lab: analysis searches never apply a move to the game.
   let analysisMode = false;
   let pendingSearch = null;
+  // v0.5 Adaptive Search experiment: per-depth history of the current
+  // search, plus controller state for the two-stage Position Lab analysis.
+  let searchHistory = [];
+  let adaptiveStage = 0;
+  let adaptiveFirst = null;
   // v0.3b benchmark metrics from the latest UCI info line.
   let searchMetrics = {
     depth: 0,
@@ -47,6 +53,34 @@
 
   function resetSearchMetrics(side) {
     searchMetrics = { depth: 0, nodes: 0, nps: 0, time: 0, score: null, side, lastInfoLine: null };
+    searchHistory = [];
+  }
+
+  function historySummary(history) {
+    return history
+      .filter((entry) => entry.depth >= 6)
+      .map((entry) => {
+        const score = typeof entry.score === "number"
+          ? (entry.score / 100).toFixed(2)
+          : String(entry.score);
+        return `D${entry.depth}: ${score} ${entry.pv.split(/\s+/).slice(0, 4).join(" ")}`;
+      })
+      .join("\n");
+  }
+
+  // Instability of the last depths of a D12 search: bestmove changes and
+  // evaluation swing. Recorded separately so thresholds can be tuned.
+  function instability(history) {
+    const tail = history.filter((entry) => entry.depth >= 9);
+    const moves = tail.map((entry) => entry.pv.split(/\s+/)[0]);
+    const scores = tail
+      .map((entry) => entry.score)
+      .filter((score) => typeof score === "number");
+    const moveChanges = moves.filter((move, i) => i > 0 && move !== moves[i - 1]).length;
+    const evalSwing = scores.length
+      ? Math.max(...scores) - Math.min(...scores)
+      : 0;
+    return { moveChanges, evalSwing, unstable: moveChanges > 0 || evalSwing >= 30 };
   }
 
   // Start a search only after ucinewgame + isready/readyok, so every
@@ -143,6 +177,7 @@
     engineDepthSelect.disabled = engineBusy;
     loadFenEl.disabled = engineBusy;
     analyzeFenEl.disabled = engineBusy || !engineReady;
+    adaptiveFenEl.disabled = engineBusy || !engineReady;
     if (game.game_over()) {
       setStatus(gameStatus());
     } else if (engineBusy) {
@@ -193,6 +228,23 @@
         // must not overwrite the metrics or the recorded final info line.
         if (!nodes) return;
         searchMetrics.lastInfoLine = line;
+        const pvMatch = line.match(/\bpv (.+)$/);
+        const seldepthMatch = line.match(/\bseldepth (\d+)/);
+        if (depth && pvMatch) {
+          const entry = {
+            depth: Number(depth[1]),
+            seldepth: seldepthMatch ? Number(seldepthMatch[1]) : null,
+            score: score
+              ? (score[1] === "mate" ? `mate ${score[2]}` : Number(score[2]))
+              : null,
+            nodes: Number(nodes[1]),
+            time: time ? Number(time[1]) : null,
+            pv: pvMatch[1]
+          };
+          const existing = searchHistory.findIndex((item) => item.depth === entry.depth);
+          if (existing >= 0) searchHistory[existing] = entry;
+          else searchHistory.push(entry);
+        }
         if (depth) searchMetrics.depth = Number(depth[1]);
         searchMetrics.nodes = Number(nodes[1]);
         if (nps) searchMetrics.nps = Number(nps[1]);
@@ -222,7 +274,8 @@
         const uciMove = line.split(/\s+/)[1];
         console.log("MUSE BENCHMARK:", {
           ...searchMetrics,
-          bestmove: uciMove
+          bestmove: uciMove,
+          history: searchHistory
         });
         finishEngineMove(uciMove);
       }
@@ -250,8 +303,39 @@
     engineBusy = false;
 
     if (analysisMode) {
-      analysisMode = false;
       const stale = activeSearchEpoch !== searchEpoch;
+      const fen = activeSearchFen;
+      if (adaptiveStage === 1 && !stale) {
+        const judge = instability(searchHistory);
+        adaptiveFirst = {
+          bestmove: uciMove,
+          score: searchMetrics.score,
+          nodes: searchMetrics.nodes,
+          time: searchMetrics.time,
+          history: searchHistory,
+          judge
+        };
+        if (judge.unstable) {
+          adaptiveStage = 2;
+          analysisResultEl.textContent =
+            `適応型: D12不安定（最善手変化 ${judge.moveChanges}回 / 評価変動 ${(judge.evalSwing / 100).toFixed(2)}）→ D16へ延長中…`;
+          startSearch(fen, 16, true);
+          return;
+        }
+        adaptiveStage = 0;
+        analysisMode = false;
+        activeSearchFen = null;
+        engineStateEl.textContent = "準備完了";
+        analysisResultEl.textContent =
+          `適応型: D12で安定（最善手変化 ${judge.moveChanges}回 / 評価変動 ${(judge.evalSwing / 100).toFixed(2)}）→ 終了\n` +
+          `Bestmove: ${uciMove}\n` +
+          `Nodes: ${searchMetrics.nodes.toLocaleString()} / Time: ${searchMetrics.time} ms\n` +
+          `History:\n${historySummary(searchHistory)}`;
+        adaptiveFirst = null;
+        render();
+        return;
+      }
+      analysisMode = false;
       activeSearchFen = null;
       engineStateEl.textContent = "準備完了";
       if (!stale) {
@@ -265,7 +349,14 @@
           `Nodes: ${m.nodes.toLocaleString()} / NPS: ${m.nps.toLocaleString()}\n` +
           `Time: ${m.time} ms\n` +
           `Evaluation: ${evaluation}\n` +
-          `Info: ${m.lastInfoLine || "—"}`;
+          (adaptiveStage === 2 && adaptiveFirst
+            ? `適応型: D12不安定（最善手変化 ${adaptiveFirst.judge.moveChanges}回 / 評価変動 ${(adaptiveFirst.judge.evalSwing / 100).toFixed(2)}）→ D16延長\n` +
+              `D12 Bestmove: ${adaptiveFirst.bestmove} / 合計Nodes: ${(adaptiveFirst.nodes + m.nodes).toLocaleString()} / 合計Time: ${adaptiveFirst.time + m.time} ms\n`
+            : "") +
+          `Info: ${m.lastInfoLine || "—"}\n` +
+          `History:\n${historySummary(searchHistory)}`;
+        adaptiveStage = 0;
+        adaptiveFirst = null;
       }
       render();
       return;
@@ -352,6 +443,8 @@
     searchEpoch += 1;
     analysisMode = false;
     pendingSearch = null;
+    adaptiveStage = 0;
+    adaptiveFirst = null;
     engineBusy = false;
     activeSearchFen = null;
     game.reset();
@@ -413,6 +506,16 @@
     if (!fen) return;
     analysisResultEl.textContent = "探索中…";
     startSearch(fen, Number(engineDepthSelect.value), true);
+  });
+
+  adaptiveFenEl.addEventListener("click", () => {
+    if (!engineReady || engineBusy) return;
+    const fen = fenInputEl.value.trim() ? readFenInput() : game.fen();
+    if (!fen) return;
+    adaptiveStage = 1;
+    adaptiveFirst = null;
+    analysisResultEl.textContent = "適応型: D12探索中…";
+    startSearch(fen, 12, true);
   });
 
   render();
