@@ -29,10 +29,10 @@ Older config files without this section remain compatible and leave the feature 
 
 ## Validation
 
-Run the focused tests from the repository root:
+Run the tests from the repository root:
 
 ```bash
-python -m unittest tests.test_opening_memory tests.test_selfplay_opening_memory
+python -m unittest discover -s tests -p 'test_*.py'
 ```
 
 The tests cover result perspective, persistence, cutoff behavior, a short forced checkmate game, and exclusion of a max-ply-truncated game.
