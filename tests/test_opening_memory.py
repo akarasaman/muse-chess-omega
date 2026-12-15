@@ -74,6 +74,17 @@ class OpeningMemoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             OpeningObservation(START, "e2e4", "?", 0)
 
+    def test_merge_is_rejected_without_mutating_memory(self):
+        memory = OpeningMemory()
+        memory.record_game([OpeningObservation(START, "e2e4", "w", 0)], 1)
+        before = memory.to_dict()
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "snapshot.json"
+            memory.save(path)
+            with self.assertRaisesRegex(ValueError, "merge=True is unsupported"):
+                memory.load(path, merge=True)
+        self.assertEqual(memory.to_dict(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
