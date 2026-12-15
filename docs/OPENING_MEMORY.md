@@ -1,26 +1,39 @@
-# Self-play opening memory — v0.1
+# Self-play opening memory — v0.2
 
 ## Purpose
 
-Record MUSE CHESS OMEGA's own opening experience for later analysis. This module does not import external opening knowledge and does not change move selection.
+Record MUSE CHESS OMEGA's own opening experience for later analysis. The memory remains observational: it does not import external opening knowledge, change MCTS priors, force moves, or add training targets.
 
 ## Data recorded
 
-For each selected move before the configured opening cutoff, the memory stores the position FEN, selected UCI move, mover color, and ply. After a rules-terminated game, the result is converted to the mover's perspective and accumulated as visits, games, wins, draws, and losses.
+For each selected move before the configured opening cutoff, the memory stores the position FEN, selected UCI move, mover color, and ply. Both completed and truncated games are retained.
+
+- `visits`: every occurrence of the position/action in the recorded trajectory
+- `games`: distinct self-play game IDs that included the position/action
+- `wins`, `draws`, `losses`: one result per distinct game, from the mover's perspective
+- `unresolved_games`: distinct games that included the position/action but had no known final result
+
+For position-level W/D/L, the perspective is the side to move in that position. Repeated occurrences within one game increase visits, but count only once toward games and outcomes.
 
 The FEN key includes piece placement, side to move, castling rights, en-passant square, and halfmove clock. It omits the fullmove number.
 
 ## Truncated games
 
-A game is added to opening W/D/L memory only when `python-chess` reports it over with `claim_draw=True`. Reaching `selfplay.max_plies` or stopping because a search returns no policy does not supply a known game result, so those games are excluded from opening W/D/L memory.
+A game is unresolved when it reaches the configured maximum ply or stops because search returns no policy before a rules-defined terminal state. Its observations still contribute visits, games, and unresolved_games. They do not contribute W/D/L results.
+
+Only rules-terminated games contribute wins, draws, or losses. The score rate in `ranked_moves` uses resolved games only; it is `None` when no resolved result exists.
 
 The existing policy/value training path still labels a truncated game as a draw. That older behavior is preserved in this change; it is separate from opening-memory statistics and should be evaluated independently.
 
-## Persistence and merging
+## Game IDs and persistence
 
-The JSON file is a complete snapshot. Load it with the default `merge=False` behavior to replace the in-memory snapshot.
+Each self-play game receives a unique ID. IDs are stored in the JSON snapshot so duplicate recording is rejected.
 
-Snapshot merging is deliberately unsupported in v0.1. The file format does not contain unique game IDs, so two snapshots may contain overlapping self-play games and cannot be safely deduplicated. Calling `load(..., merge=True)` raises `ValueError` rather than silently double-counting data.
+The snapshot can be merged with another v2 snapshot only when their game-ID sets are disjoint. If any ID overlaps, merging is rejected before counters are changed. This prevents double-counting a game when combining snapshots.
+
+An empty v1 snapshot (no position records) is accepted as an empty v2 snapshot. Non-empty v1 snapshots are rejected: their W/D/L counters may have counted repeated observations rather than unique games, so a lossless automatic migration cannot be guaranteed. Keep a non-empty v1 file separately for historical reference and start a fresh v2 snapshot.
+
+Writes use an atomic JSON replacement. The CLI saves after each self-play game, so interruption loses at most the game currently in progress.
 
 ## Configuration
 
@@ -41,9 +54,9 @@ Run the tests from the repository root:
 python -m pytest -q
 ```
 
-The tests cover result perspective, persistence, cutoff behavior, safe rejection of snapshot merging, a short forced checkmate game, and exclusion of a max-ply-truncated game.
+The tests cover mover-perspective results, unresolved games, repeated visits, unique game counts, snapshot round trips, safe merging of disjoint IDs, rejection of overlapping IDs and non-empty v1 snapshots, empty v1 compatibility, a short forced checkmate game, and a max-ply-truncated game.
 
-## Non-goals in v0.1
+## Non-goals in v0.2
 
 - No human PGNs or opening books
 - No Stockfish or other engine move/evaluation labels
