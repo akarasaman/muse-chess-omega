@@ -9,13 +9,14 @@ from chess_ai.search.node import Node
 
 class MCTS:
     def __init__(self, model, device="cpu", simulations=32, c_puct=1.5,
-                 dirichlet_alpha=0.3, dirichlet_epsilon=0.0):
+                 dirichlet_alpha=0.3, dirichlet_epsilon=0.0, preserve_history=True):
         self.model = model
         self.device = device
         self.simulations = simulations
         self.c_puct = c_puct
         self.dirichlet_alpha = dirichlet_alpha
         self.dirichlet_epsilon = dirichlet_epsilon
+        self.preserve_history = preserve_history
 
     @torch.no_grad()
     def _evaluate(self, board):
@@ -40,12 +41,19 @@ class MCTS:
             noise = np.random.dirichlet([self.dirichlet_alpha] * len(legal))
             p = (1 - self.dirichlet_epsilon) * p + self.dirichlet_epsilon * noise
         for move, prior in zip(legal, p):
+            # Immediate checkmate moves must not be buried by a near-zero prior:
+            # give them a floor prior so MCTS visits them and the policy target
+            # can contain the mating move.
+            board.push(move)
+            if board.is_checkmate():
+                prior = max(float(prior), 0.5)
+            board.pop()
             root.children[move] = Node(prior)
         root.visit_count = 1
 
         for _ in range(self.simulations):
             node = root
-            sim_board = board.copy(stack=True)
+            sim_board = board.copy(stack=self.preserve_history)
             path = [node]
             while node.children:
                 parent_visits = max(1, node.visit_count)
