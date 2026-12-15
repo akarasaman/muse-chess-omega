@@ -16,6 +16,12 @@ A game is added to opening W/D/L memory only when `python-chess` reports it over
 
 The existing policy/value training path still labels a truncated game as a draw. That older behavior is preserved in this change; it is separate from opening-memory statistics and should be evaluated independently.
 
+## Persistence and merging
+
+The JSON file is a complete snapshot. Load it with the default `merge=False` behavior to replace the in-memory snapshot.
+
+Snapshot merging is deliberately unsupported in v0.1. The file format does not contain unique game IDs, so two snapshots may contain overlapping self-play games and cannot be safely deduplicated. Calling `load(..., merge=True)` raises `ValueError` rather than silently double-counting data.
+
 ## Configuration
 
 ```yaml
@@ -32,10 +38,10 @@ Older config files without this section remain compatible and leave the feature 
 Run the tests from the repository root:
 
 ```bash
-python -m unittest discover -s tests -p 'test_*.py'
+python -m pytest -q
 ```
 
-The tests cover result perspective, persistence, cutoff behavior, a short forced checkmate game, and exclusion of a max-ply-truncated game.
+The tests cover result perspective, persistence, cutoff behavior, safe rejection of snapshot merging, a short forced checkmate game, and exclusion of a max-ply-truncated game.
 
 ## Non-goals in v0.1
 
