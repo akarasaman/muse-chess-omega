@@ -16,6 +16,12 @@ selfplay:
   games_per_iteration: 8
   max_plies: 240
 
+# MUSE-generated experience only. This remains observational in v0.1.
+opening_memory:
+  enabled: true
+  max_plies: 20
+  path: data/opening_memory.json
+
 training:
   batch_size: 64
   updates_per_iteration: 100

@@ -7,6 +7,8 @@ from chess_ai.training.replay_buffer import ReplayBuffer
 from chess_ai.training.selfplay import play_self_game
 from chess_ai.training.trainer import train_steps
 from chess_ai.evaluation.tournament import evaluate_candidate
+from chess_ai.opening.memory import OpeningMemory
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -31,11 +33,29 @@ def main():
         load_checkpoint(incumbent_path, incumbent, map_location=device)
     else:
         save_checkpoint(incumbent_path, incumbent, iteration=0, config=cfg)
+
+    # Disabled when omitted from older config files; the shipped config enables it.
+    opening_cfg = cfg.get("opening_memory") or {}
+    opening_memory = None
+    opening_memory_path = None
+    if opening_cfg.get("enabled", False):
+        opening_memory = OpeningMemory(max_plies=opening_cfg.get("max_plies", 20))
+        opening_memory_path = Path(opening_cfg.get("path", "data/opening_memory.json"))
+        loaded_positions = opening_memory.load(opening_memory_path)
+        print(json.dumps({
+            "opening_memory_loaded_positions": loaded_positions,
+            "opening_memory_path": str(opening_memory_path),
+            **opening_memory.summary(),
+        }, indent=2))
+
     for iteration in range(1, args.iterations + 1):
         candidate.load_state_dict(incumbent.state_dict())
         candidate.train()
         game_lengths = []
+        opening_games_recorded = 0
+
         for _ in range(cfg["selfplay"]["games_per_iteration"]):
+            visits_before = opening_memory.total_visits if opening_memory is not None else 0
             samples, board = play_self_game(
                 candidate, device,
                 simulations=cfg["search"]["simulations"],
@@ -43,8 +63,17 @@ def main():
                 max_plies=cfg["selfplay"]["max_plies"],
                 temperature_moves=cfg["search"]["temperature_moves"],
                 dirichlet_alpha=cfg["search"]["dirichlet_alpha"],
-                dirichlet_epsilon=cfg["search"]["dirichlet_epsilon"])
+                dirichlet_epsilon=cfg["search"]["dirichlet_epsilon"],
+                opening_memory=opening_memory)
             replay.add_game(samples); game_lengths.append(len(samples))
+
+            if opening_memory is not None:
+                if opening_memory.total_visits > visits_before:
+                    opening_games_recorded += 1
+                # Persist after each self-play game so an interrupted run loses
+                # at most the game currently in progress.
+                opening_memory.save(opening_memory_path)
+
         replay.save(cfg["paths"]["replay_file"])
         train_metrics = train_steps(candidate, opt, replay, device,
                                     cfg["training"]["batch_size"],
@@ -59,14 +88,24 @@ def main():
             save_checkpoint(incumbent_path, incumbent, iteration=iteration, config=cfg)
         save_checkpoint(ckpt_dir / f"candidate_{iteration:04d}.pt",
                         candidate, iteration=iteration, config=cfg)
+
         record = {"iteration": iteration, "device": device, "replay_size": len(replay),
                   "mean_game_plies": float(np.mean(game_lengths)) if game_lengths else 0,
                   "train": train_metrics, "candidate_score": score,
                   "evaluation_scores": scores, "promoted": promoted}
+        if opening_memory is not None:
+            record["opening_memory"] = {
+                **opening_memory.summary(),
+                "recorded_games_this_iteration": opening_games_recorded,
+            }
         with open(run_dir / "metrics.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
         print(json.dumps(record, indent=2))
+
     replay.save(cfg["paths"]["replay_file"])
+    if opening_memory is not None:
+        opening_memory.save(opening_memory_path)
+
 
 if __name__ == "__main__":
     main()
