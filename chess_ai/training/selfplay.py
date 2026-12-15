@@ -9,7 +9,8 @@ from chess_ai.opening.memory import OpeningObservation
 def play_self_game(model, device, simulations=32, c_puct=1.5,
                    max_plies=240, temperature_moves=12,
                    dirichlet_alpha=0.3, dirichlet_epsilon=0.20,
-                   opening_memory=None):
+                   opening_memory=None, start_fen=None,
+                   exclude_truncated=False):
     """Play one MUSE self-play game.
 
     Opening experience is recorded only when the game reaches a rules-defined
@@ -17,7 +18,7 @@ def play_self_game(model, device, simulations=32, c_puct=1.5,
     OpeningMemory, even though the existing value-target pipeline keeps its
     historical draw target for truncated games.
     """
-    board = chess.Board()
+    board = chess.Board(start_fen) if start_fen else chess.Board()
     model.eval()  # MCTS inference uses BatchNorm in evaluation mode.
     trajectory = []
     opening_observations = []
@@ -60,6 +61,9 @@ def play_self_game(model, device, simulations=32, c_puct=1.5,
         if opening_memory is not None and opening_observations:
             opening_memory.record_game(opening_observations, result_white)
     else:
+        if exclude_truncated:
+            # Truncated games carry no result label; do not teach them as draws.
+            return [], board
         # Preserve the current training-target convention for truncated games.
         # This draw label is not added to OpeningMemory.
         result_white = 0.0

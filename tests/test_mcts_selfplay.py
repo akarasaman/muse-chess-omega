@@ -57,3 +57,16 @@ def test_selfplay_and_evaluation_plumbing():
     score, scores = evaluate_candidate(model, model, games=2, simulations=2)
     assert score == 0.5
     assert scores == [0.5, 0.5]
+
+def test_selfplay_start_fen_and_exclude_truncated():
+    from chess_ai.model.network import PolicyValueNet
+    from chess_ai.training.selfplay import play_self_game
+    model = PolicyValueNet(channels=64, residual_blocks=4)
+    fen = "r1b1k2r/1pqnbpp1/p2p1n1p/4p3/4P1P1/1NN1B2P/PPPQ1P2/R3KB1R w KQkq - 1 11"
+    samples, board = play_self_game(model, "cpu", simulations=4, max_plies=4,
+                                    temperature_moves=2, start_fen=fen)
+    assert len(samples) == 4
+    samples2, board2 = play_self_game(model, "cpu", simulations=4, max_plies=4,
+                                      temperature_moves=2, exclude_truncated=True)
+    assert samples2 == []
+    assert not board2.is_game_over(claim_draw=True)
