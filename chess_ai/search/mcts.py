@@ -45,7 +45,7 @@ class MCTS:
 
         for _ in range(self.simulations):
             node = root
-            sim_board = board.copy(stack=False)
+            sim_board = board.copy(stack=True)
             path = [node]
             while node.children:
                 parent_visits = max(1, node.visit_count)
