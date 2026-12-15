@@ -16,7 +16,7 @@ selfplay:
   games_per_iteration: 8
   max_plies: 240
 
-# MUSE-generated experience only. This remains observational in v0.1.
+# MUSE-generated experience only. Observational schema v2; unresolved games are retained.
 opening_memory:
   enabled: true
   max_plies: 20
