@@ -55,7 +55,7 @@ def main():
         opening_games_recorded = 0
 
         for _ in range(cfg["selfplay"]["games_per_iteration"]):
-            visits_before = opening_memory.total_visits if opening_memory is not None else 0
+            games_before = opening_memory.total_games if opening_memory is not None else 0
             samples, board = play_self_game(
                 candidate, device,
                 simulations=cfg["search"]["simulations"],
@@ -68,7 +68,7 @@ def main():
             replay.add_game(samples); game_lengths.append(len(samples))
 
             if opening_memory is not None:
-                if opening_memory.total_visits > visits_before:
+                if opening_memory.total_games > games_before:
                     opening_games_recorded += 1
                 # Persist after each self-play game so an interrupted run loses
                 # at most the game currently in progress.

@@ -34,27 +34,39 @@ class SelfPlayOpeningMemoryTests(unittest.TestCase):
         with patch.object(selfplay, "MCTS", ForcedMoveSearch):
             samples, board = selfplay.play_self_game(
                 DummyModel(), "cpu", max_plies=10,
-                opening_memory=memory,
+                opening_memory=memory, game_id="fools-mate",
             )
 
         self.assertTrue(board.is_checkmate())
         self.assertEqual(len(samples), 4)
         self.assertEqual(memory.total_visits, 4)
+        self.assertEqual(memory.total_games, 1)
         start = chess.Board().fen()
-        self.assertEqual(memory.get_position(start)["moves"]["f2f3"]["losses"], 1)
+        start_move = memory.get_position(start)["moves"]["f2f3"]
+        self.assertEqual(start_move["losses"], 1)
+        self.assertEqual(start_move["unresolved_games"], 0)
 
-    def test_truncated_game_is_not_added_to_opening_wdl(self):
+    def test_truncated_game_records_unresolved_experience(self):
         ForcedMoveSearch.sequence = ["f2f3", "e7e5"]
         memory = OpeningMemory(max_plies=10)
         with patch.object(selfplay, "MCTS", ForcedMoveSearch):
             samples, board = selfplay.play_self_game(
                 DummyModel(), "cpu", max_plies=2,
-                opening_memory=memory,
+                opening_memory=memory, game_id="max-ply-truncated",
             )
 
         self.assertFalse(board.is_game_over(claim_draw=True))
         self.assertEqual(len(samples), 2)
-        self.assertEqual(memory.total_visits, 0)
+        self.assertEqual(memory.total_visits, 2)
+        self.assertEqual(memory.total_games, 1)
+        start = chess.Board().fen()
+        start_move = memory.get_position(start)["moves"]["f2f3"]
+        self.assertEqual(start_move["visits"], 1)
+        self.assertEqual(start_move["games"], 1)
+        self.assertEqual(start_move["unresolved_games"], 1)
+        self.assertEqual(start_move["wins"] + start_move["draws"] + start_move["losses"], 0)
+        # Existing policy/value training convention remains draw for truncations.
+        self.assertTrue(all(sample[2] == 0.0 for sample in samples))
 
 
 if __name__ == "__main__":
