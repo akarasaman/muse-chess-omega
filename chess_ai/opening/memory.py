@@ -169,7 +169,16 @@ class OpeningMemory:
                     pass
 
     def load(self, path, *, merge: bool = False):
-        """Load a validated snapshot. Missing file means an empty first run."""
+        """Load a validated snapshot.
+
+        Merging is deliberately unsupported in v0.1: snapshots do not carry
+        game IDs, so overlapping files cannot be deduplicated safely.
+        """
+        if merge:
+            raise ValueError(
+                "merge=True is unsupported: opening snapshots have no game IDs "
+                "and may double-count overlapping self-play games"
+            )
         src = Path(path)
         if not src.exists():
             return 0
@@ -212,19 +221,5 @@ class OpeningMemory:
             checked[key] = {"fen": p["fen"], "visits": p["visits"],
                             "games": p["games"], "moves": moves}
 
-        if not merge:
-            self._positions = checked
-        else:
-            for key, incoming in checked.items():
-                target = self._positions.setdefault(key, {
-                    "fen": incoming["fen"], "visits": 0, "games": 0, "moves": {}
-                })
-                target["visits"] += incoming["visits"]
-                target["games"] += incoming["games"]
-                for move, stats in incoming["moves"].items():
-                    current = target["moves"].setdefault(move, {
-                        "visits": 0, "games": 0, "wins": 0, "draws": 0, "losses": 0
-                    })
-                    for field, value in stats.items():
-                        current[field] += value
+        self._positions = checked
         return len(checked)
