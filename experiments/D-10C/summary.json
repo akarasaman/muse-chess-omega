@@ -1,0 +1,184 @@
+{
+  "experiment_id": "D-10C",
+  "date": "2026-12-16",
+  "code_commit_sha": "98657aed8859ba07e11236c7f1a6a92d9e092f3e",
+  "checkpoint": {
+    "file": "candidate_0001.pt",
+    "sha256": "226fa5c2f4d7422679b3b6bfe07a9d2e153fc2d840d070b4b651b8501996bef7",
+    "size_bytes": 169182285
+  },
+  "conclusion": "MCTS backup/selection/terminal values have no sign bug; child.value is child side-to-move perspective, Q_root = -child.value",
+  "stub_backup": [
+    {
+      "stub_value_stm": 0.6,
+      "visited_move": "Rc8+",
+      "child_value_child_stm_perspective": 0.6000000238418579,
+      "q_root_perspective": -0.6000000238418579,
+      "root_visit_count": 2,
+      "root_value_sum": -0.6000000238418579,
+      "root_value_diluted": -0.30000001192092896,
+      "expected_child_value": 0.6,
+      "expected_q_root": -0.6
+    },
+    {
+      "stub_value_stm": -0.6,
+      "visited_move": "Rc8+",
+      "child_value_child_stm_perspective": -0.6000000238418579,
+      "q_root_perspective": 0.6000000238418579,
+      "root_visit_count": 2,
+      "root_value_sum": 0.6000000238418579,
+      "root_value_diluted": 0.30000001192092896,
+      "expected_child_value": -0.6,
+      "expected_q_root": 0.6
+    }
+  ],
+  "terminal_moves": [
+    {
+      "case": "white_mates",
+      "fen": "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1",
+      "move": "Rd8#",
+      "root_turn": "w",
+      "terminal_value_stm_after_move": -1.0,
+      "child_prior": 0.5,
+      "child_visits": 64,
+      "child_value_child_stm_perspective": -1.0,
+      "q_root_perspective": 1.0,
+      "prior_sum_all_children": 1.4412
+    },
+    {
+      "case": "black_mates",
+      "fen": "3r2k1/8/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "move": "Rd1#",
+      "root_turn": "b",
+      "terminal_value_stm_after_move": -1.0,
+      "child_prior": 0.5,
+      "child_visits": 64,
+      "child_value_child_stm_perspective": -1.0,
+      "q_root_perspective": 1.0,
+      "prior_sum_all_children": 1.4412
+    },
+    {
+      "case": "white_stalemates_black",
+      "fen": "k7/2Q5/8/8/8/8/8/4K3 w - - 0 1",
+      "move": "Qb6",
+      "root_turn": "w",
+      "terminal_value_stm_after_move": 0.0,
+      "child_prior": 0.0357,
+      "child_visits": 2,
+      "child_value_child_stm_perspective": 0.0,
+      "q_root_perspective": -0.0,
+      "prior_sum_all_children": 1.0
+    },
+    {
+      "case": "black_stalemates_white",
+      "fen": "4k3/8/8/8/8/8/2q5/K7 b - - 0 1",
+      "move": "Qb3",
+      "root_turn": "b",
+      "terminal_value_stm_after_move": 0.0,
+      "child_prior": 0.0357,
+      "child_visits": 2,
+      "child_value_child_stm_perspective": 0.0,
+      "q_root_perspective": -0.0,
+      "prior_sum_all_children": 1.0
+    }
+  ],
+  "r_white_root": {
+    "fen": "5k2/2R5/8/8/8/3K4/8/8 w - - 6 4",
+    "raw_value_stm_white": 0.62525874376297,
+    "white_view": 0.62525874376297,
+    "legal_moves": 22
+  },
+  "r_white_mcts_128_top": [
+    {
+      "move": "Kd4",
+      "prior": 0.2727,
+      "visits": 50,
+      "child_value_black_stm_perspective": -0.5567,
+      "q_root_white_perspective": 0.5567,
+      "direct_raw_child_black_stm": -0.3241,
+      "direct_white_view_child": 0.3241
+    },
+    {
+      "move": "Ke2",
+      "prior": 0.196,
+      "visits": 31,
+      "child_value_black_stm_perspective": -0.5374,
+      "q_root_white_perspective": 0.5374,
+      "direct_raw_child_black_stm": -0.5674,
+      "direct_white_view_child": 0.5674
+    },
+    {
+      "move": "Kc3",
+      "prior": 0.2425,
+      "visits": 21,
+      "child_value_black_stm_perspective": -0.4449,
+      "q_root_white_perspective": 0.4449,
+      "direct_raw_child_black_stm": -0.6184,
+      "direct_white_view_child": 0.6184
+    },
+    {
+      "move": "Kd2",
+      "prior": 0.0683,
+      "visits": 13,
+      "child_value_black_stm_perspective": -0.5424,
+      "q_root_white_perspective": 0.5424,
+      "direct_raw_child_black_stm": -0.4661,
+      "direct_white_view_child": 0.4661
+    },
+    {
+      "move": "Rd7",
+      "prior": 0.1044,
+      "visits": 10,
+      "child_value_black_stm_perspective": -0.46,
+      "q_root_white_perspective": 0.46,
+      "direct_raw_child_black_stm": -0.5661,
+      "direct_white_view_child": 0.5661
+    },
+    {
+      "move": "Rf7+",
+      "prior": 0.0496,
+      "visits": 3,
+      "child_value_black_stm_perspective": -0.3911,
+      "q_root_white_perspective": 0.3911,
+      "direct_raw_child_black_stm": -0.6356,
+      "direct_white_view_child": 0.6356
+    },
+    {
+      "move": "Rc8+",
+      "prior": 0.0017,
+      "visits": 0,
+      "child_value_black_stm_perspective": null,
+      "q_root_white_perspective": null,
+      "direct_raw_child_black_stm": -0.6071,
+      "direct_white_view_child": 0.6071
+    }
+  ],
+  "history_blindness": {
+    "fresh_fen": "8/8/8/8/8/4k3/8/4K2R w - - 0 1",
+    "repeated_fen": "8/8/8/8/8/4k3/8/4K2R w - - 8 5",
+    "repeated_can_claim_threefold": true,
+    "repeated_is_repetition_3": true,
+    "repeated_halfmove_clock": 8,
+    "halfmove100_can_claim_fifty": true,
+    "encoding_equal_fresh_vs_repeated": true,
+    "encoding_equal_fresh_vs_halfmove100": true,
+    "raw_value_fresh": 0.4453260600566864,
+    "raw_value_repeated": 0.4453260600566864,
+    "raw_value_halfmove100": 0.4453260600566864,
+    "terminal_value_repeated_stm": 0.0,
+    "terminal_value_fresh_stm": null
+  },
+  "root_noise_20seeds_sims32": {
+    "rc8_prior_mean": 0.0074,
+    "rc8_prior_min": 0.0013,
+    "rc8_prior_max": 0.04,
+    "rc8_visited_seeds": 0,
+    "rc8_visits_total": 0,
+    "rook_visits_mean": 3.25,
+    "top_move_counts": {
+      "Kc3": 19,
+      "Kd4": 1
+    }
+  },
+  "status": "OBSERVED"
+}

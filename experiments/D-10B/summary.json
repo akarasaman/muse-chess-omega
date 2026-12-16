@@ -1,0 +1,41 @@
+{
+  "experiment_id": "D-10B",
+  "date": "2026-12-16",
+  "code_commit_sha": "98657aed8859ba07e11236c7f1a6a92d9e092f3e",
+  "checkpoint": {
+    "file": "candidate_0001.pt",
+    "sha256": "226fa5c2f4d7422679b3b6bfe07a9d2e153fc2d840d070b4b651b8501996bef7",
+    "size_bytes": 169182285
+  },
+  "settings": {
+    "simulations": 32,
+    "max_plies": 80,
+    "temperature_moves": 4,
+    "root_dirichlet_alpha": 0.3,
+    "root_dirichlet_epsilon": 0.2,
+    "seed_formula": "900+group_index*10+seed"
+  },
+  "reproduction": {
+    "games": 12,
+    "matched": 12
+  },
+  "threefold_claim_games": 10,
+  "final_cycle": {
+    "both_kings_only": 7,
+    "adv_major_zero_moves": 8,
+    "zero_checks": 8
+  },
+  "check_candidates_final_cycle": {
+    "n": 84,
+    "visits_0": 26,
+    "visits_1": 56,
+    "visits_2plus": 2,
+    "prior_median": 0.0103
+  },
+  "claim_types": {
+    "anticipatory_claim_move": 10
+  },
+  "material_retained_threefold_games": 9,
+  "material_note": "12局全体では素材保持10/12（打ち切り局はクイーン保持、素材不足局はクイーン喪失）。rawのfinal_materialは千日手claim局のみ記録。",
+  "status": "OBSERVED / REPRODUCED"
+}

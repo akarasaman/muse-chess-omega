@@ -1,0 +1,12 @@
+{"group": "Q_white", "seed": 1, "result": "truncated", "termination": null, "plies": 80, "samples": 0, "labels": {}}
+{"group": "Q_white", "seed": 2, "result": "1/2-1/2", "termination": "Termination.INSUFFICIENT_MATERIAL", "plies": 16, "samples": 16, "labels": {"0.0": 16}}
+{"group": "Q_black", "seed": 1, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 31, "samples": 31, "labels": {"-0.0": 31}}
+{"group": "Q_black", "seed": 2, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 28, "samples": 28, "labels": {"-0.0": 28}}
+{"group": "R_white", "seed": 1, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 38, "samples": 38, "labels": {"0.0": 38}}
+{"group": "R_white", "seed": 2, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 14, "samples": 14, "labels": {"0.0": 14}}
+{"group": "R_black", "seed": 1, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 51, "samples": 51, "labels": {"-0.0": 51}}
+{"group": "R_black", "seed": 2, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 33, "samples": 33, "labels": {"-0.0": 33}}
+{"group": "QR_white", "seed": 1, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 39, "samples": 39, "labels": {"0.0": 39}}
+{"group": "QR_white", "seed": 2, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 54, "samples": 54, "labels": {"0.0": 54}}
+{"group": "QR_black", "seed": 1, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 37, "samples": 37, "labels": {"-0.0": 37}}
+{"group": "QR_black", "seed": 2, "result": "1/2-1/2", "termination": "Termination.THREEFOLD_REPETITION", "plies": 51, "samples": 51, "labels": {"-0.0": 51}}
