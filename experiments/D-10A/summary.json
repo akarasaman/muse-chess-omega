@@ -1,0 +1,171 @@
+{
+  "experiment_id": "D-10A",
+  "date": "2026-12-16",
+  "code_commit_sha": "98657aed8859ba07e11236c7f1a6a92d9e092f3e",
+  "checkpoint": {
+    "file": "candidate_0001.pt",
+    "sha256": "226fa5c2f4d7422679b3b6bfe07a9d2e153fc2d840d070b4b651b8501996bef7",
+    "size_bytes": 169182285
+  },
+  "settings": {
+    "simulations": 32,
+    "max_plies": 80,
+    "temperature_moves": 4,
+    "root_dirichlet_alpha": 0.3,
+    "root_dirichlet_epsilon": 0.2,
+    "exclude_truncated": true,
+    "diagnostic_labels": false,
+    "seed_formula": "900+group_index*10+seed"
+  },
+  "games": 12,
+  "win_experience": 0,
+  "draws": 11,
+  "truncated": 1,
+  "terminations": {
+    "truncated": 1,
+    "INSUFFICIENT_MATERIAL": 1,
+    "THREEFOLD_REPETITION": 10
+  },
+  "mean_plies": 39.3,
+  "buffer_samples": 392,
+  "buffer_labels": {
+    "0": 392
+  },
+  "per_game": [
+    {
+      "group": "Q_white",
+      "seed": 1,
+      "result": "truncated",
+      "termination": null,
+      "plies": 80,
+      "samples": 0,
+      "labels": {}
+    },
+    {
+      "group": "Q_white",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.INSUFFICIENT_MATERIAL",
+      "plies": 16,
+      "samples": 16,
+      "labels": {
+        "0.0": 16
+      }
+    },
+    {
+      "group": "Q_black",
+      "seed": 1,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 31,
+      "samples": 31,
+      "labels": {
+        "-0.0": 31
+      }
+    },
+    {
+      "group": "Q_black",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 28,
+      "samples": 28,
+      "labels": {
+        "-0.0": 28
+      }
+    },
+    {
+      "group": "R_white",
+      "seed": 1,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 38,
+      "samples": 38,
+      "labels": {
+        "0.0": 38
+      }
+    },
+    {
+      "group": "R_white",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 14,
+      "samples": 14,
+      "labels": {
+        "0.0": 14
+      }
+    },
+    {
+      "group": "R_black",
+      "seed": 1,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 51,
+      "samples": 51,
+      "labels": {
+        "-0.0": 51
+      }
+    },
+    {
+      "group": "R_black",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 33,
+      "samples": 33,
+      "labels": {
+        "-0.0": 33
+      }
+    },
+    {
+      "group": "QR_white",
+      "seed": 1,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 39,
+      "samples": 39,
+      "labels": {
+        "0.0": 39
+      }
+    },
+    {
+      "group": "QR_white",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 54,
+      "samples": 54,
+      "labels": {
+        "0.0": 54
+      }
+    },
+    {
+      "group": "QR_black",
+      "seed": 1,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 37,
+      "samples": 37,
+      "labels": {
+        "-0.0": 37
+      }
+    },
+    {
+      "group": "QR_black",
+      "seed": 2,
+      "result": "1/2-1/2",
+      "termination": "Termination.THREEFOLD_REPETITION",
+      "plies": 51,
+      "samples": 51,
+      "labels": {
+        "-0.0": 51
+      }
+    }
+  ],
+  "status": "OBSERVED",
+  "corrections": [
+    "素材保持は10/12局（QR_black seed1もクイーン喪失）。D-10Bで訂正。",
+    "千日手10局は盤上3回出現ではなくclaim可能時点の自動停止。D-10Bで訂正。"
+  ]
+}
