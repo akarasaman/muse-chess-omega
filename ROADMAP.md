@@ -35,8 +35,8 @@ Use these labels in reports and decisions, not as substitutes for Phase status:
 
 | Phase | Objective | Status | Depends on |
 |---|---|---|---|
-| Phase 0 / Issue #4 | Install Issue-driven Research Control | ACTIVE | — |
-| D-22 | Stratified start-position generation and distribution audit | PLANNED | Phase 0 |
+| [Phase 0 / #4](https://github.com/akarasaman/muse-chess-omega/issues/4) | Install Issue-driven Research Control | ACTIVE | — |
+| [D-22 / #5](https://github.com/akarasaman/muse-chess-omega/issues/5) | Stratified start-position generation and distribution audit | PLANNED | Phase 0 |
 | D-23 | Value discrimination and generalization evaluation | PLANNED | D-22 |
 | D-24 | History-aware input experiment | PLANNED | D-23 |
 | D-25 | Measure effects on Policy and MCTS | PLANNED | D-23, D-24 |
