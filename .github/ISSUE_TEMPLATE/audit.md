@@ -2,7 +2,7 @@
 name: "Audit"
 about: "Independent verification of code, data, or experimental claims"
 title: "Audit: "
-labels: ["audit"]
+labels: ["documentation"]
 assignees: []
 ---
 
