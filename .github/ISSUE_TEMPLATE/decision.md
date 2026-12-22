@@ -2,7 +2,7 @@
 name: "Decision"
 about: "Record an adoption, rejection, or research-policy decision"
 title: "Decision: "
-labels: ["decision"]
+labels: ["documentation"]
 assignees: []
 ---
 
