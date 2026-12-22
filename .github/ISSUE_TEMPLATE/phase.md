@@ -2,7 +2,7 @@
 name: "Phase"
 about: "A bounded research or implementation phase"
 title: "Phase XX: "
-labels: ["phase"]
+labels: ["enhancement"]
 assignees: []
 ---
 
