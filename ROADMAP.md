@@ -31,16 +31,31 @@ Use these labels in reports and decisions, not as substitutes for Phase status:
 - REJECTED
 - INCONCLUSIVE
 
+## Research ID policy and crosswalk
+
+Completed historical experiment IDs are immutable. A planning collision is resolved by renumbering only the unstarted roadmap items; historical reports and completed experiment IDs must not be renamed.
+
+| Identifier | Meaning | Status / mapping |
+|---|---|---|
+| D-22 (historical) | Diversification learning experiment | COMPLETED; retain the original ID |
+| D-23 (historical) | Previously completed experiment record | COMPLETED; retain the original ID |
+| D-26 | Stratified start-position generation and Target-distribution bias audit | Formerly planned as D-22 / Issue #5 |
+| D-27 | Value discrimination and generalization evaluation | Formerly planned as D-23 |
+| D-28 | History-aware input experiment | Formerly planned as D-24 |
+| D-29 | Measure effects on Policy and MCTS | Formerly planned as D-25 |
+
+The historical D-23 entry above is intentionally not conflated with the former roadmap-only planned D-23. Refer to the original completed experiment record for its detailed title and evidence.
+
 ## Current roadmap
 
 | Phase | Objective | Status | Depends on |
 |---|---|---|---|
 | [Phase 0 / #4](https://github.com/akarasaman/muse-chess-omega/issues/4) | Install Issue-driven Research Control | ACTIVE | — |
-| [D-22 / #5](https://github.com/akarasaman/muse-chess-omega/issues/5) | Stratified start-position generation and distribution audit | PLANNED | Phase 0 |
-| D-23 | Value discrimination and generalization evaluation | PLANNED | D-22 |
-| D-24 | History-aware input experiment | PLANNED | D-23 |
-| D-25 | Measure effects on Policy and MCTS | PLANNED | D-23, D-24 |
-| Normal-start evaluation | Independent evaluation from standard initial positions | PLANNED | D-25 |
+| [D-26 / #5](https://github.com/akarasaman/muse-chess-omega/issues/5) | Stratified start-position generation and distribution audit | PLANNED | Phase 0 |
+| D-27 | Value discrimination and generalization evaluation | PLANNED | D-26 |
+| D-28 | History-aware input experiment | PLANNED | D-27 |
+| D-29 | Measure effects on Policy and MCTS | PLANNED | D-27, D-28 |
+| Normal-start evaluation | Independent evaluation from standard initial positions | PLANNED | D-29 |
 
 ## Current research baseline
 
