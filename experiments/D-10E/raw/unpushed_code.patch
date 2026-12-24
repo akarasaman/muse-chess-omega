@@ -1,0 +1,184 @@
+--- a/chess_ai/search/mcts.py (main 98657ae)
++++ b/chess_ai/search/mcts.py (local)
+@@ -9,7 +9,9 @@
+ 
+ class MCTS:
+     def __init__(self, model, device="cpu", simulations=32, c_puct=1.5,
+-                 dirichlet_alpha=0.3, dirichlet_epsilon=0.0, preserve_history=True):
++                 dirichlet_alpha=0.3, dirichlet_epsilon=0.0, preserve_history=True,
++                 fpu_parent=False, fpu_reduction=0.0, q_shrinkage=0.0,
++                 forced_playouts_k=0.0):
+         self.model = model
+         self.device = device
+         self.simulations = simulations
+@@ -17,6 +19,37 @@
+         self.dirichlet_alpha = dirichlet_alpha
+         self.dirichlet_epsilon = dirichlet_epsilon
+         self.preserve_history = preserve_history
++        # Experimental exploration options (D-10E); all default to the
++        # historical behaviour: unvisited children have implicit Q=0 and
++        # no root move is force-visited.
++        # - fpu_parent: unvisited child Q = parent raw value - fpu_reduction
++        #   instead of 0 (parent value is side-to-move at the parent).
++        # - q_shrinkage: selection Q of a visited child is shrunk toward the
++        #   parent raw value with this pseudo-count; unvisited children use
++        #   the parent raw value as in fpu_parent. Recorded Q is unchanged.
++        # - forced_playouts_k: each root child is force-visited up to
++        #   ceil(sqrt(k * prior * simulations)) times before PUCT selection
++        #   resumes (KataGo-style forced playouts, k=2 there).
++        self.fpu_parent = fpu_parent
++        self.fpu_reduction = fpu_reduction
++        self.q_shrinkage = q_shrinkage
++        self.forced_playouts_k = forced_playouts_k
++
++    def _selection_score(self, node, child):
++        parent_visits = max(1, node.visit_count)
++        bonus = (self.c_puct * child.prior * math.sqrt(parent_visits)
++                 / (1 + child.visit_count))
++        if not (self.fpu_parent or self.q_shrinkage > 0):
++            return -child.value + bonus
++        parent_value = node.raw_value if node.raw_value is not None else node.value
++        if child.visit_count == 0:
++            q = parent_value - self.fpu_reduction
++        else:
++            q = -child.value
++            if self.q_shrinkage > 0:
++                q = ((child.visit_count * q + self.q_shrinkage * parent_value)
++                     / (child.visit_count + self.q_shrinkage))
++        return q + bonus
+ 
+     @torch.no_grad()
+     def _evaluate(self, board):
+@@ -50,20 +83,34 @@
+             board.pop()
+             root.children[move] = Node(prior)
+         root.visit_count = 1
++        root.raw_value = value
++
++        forced_targets = {}
++        if self.forced_playouts_k > 0:
++            for move, child in root.children.items():
++                forced_targets[move] = max(
++                    1, math.ceil(math.sqrt(
++                        self.forced_playouts_k * child.prior * self.simulations)))
+ 
+         for _ in range(self.simulations):
+             node = root
+             sim_board = board.copy(stack=self.preserve_history)
+             path = [node]
++            forced_move = None
++            if forced_targets:
++                pending = [(m, c) for m, c in root.children.items()
++                           if c.visit_count < forced_targets[m]]
++                if pending:
++                    forced_move = max(pending, key=lambda item: item[1].prior)[0]
+             while node.children:
+-                parent_visits = max(1, node.visit_count)
+-                move, child = max(
+-                    node.children.items(),
+-                    key=lambda item: (
+-                        -item[1].value
+-                        + self.c_puct * item[1].prior * math.sqrt(parent_visits) / (1 + item[1].visit_count)
++                if forced_move is not None and node is root:
++                    move, child = forced_move, root.children[forced_move]
++                    forced_move = None
++                else:
++                    move, child = max(
++                        node.children.items(),
++                        key=lambda item: self._selection_score(node, item[1]),
+                     )
+-                )
+                 sim_board.push(move)
+                 node = child
+                 path.append(node)
+@@ -77,6 +124,7 @@
+                     leaf_value = terminal
+                 else:
+                     priors, leaf_value, legal_moves = self._evaluate(sim_board)
++                    node.raw_value = leaf_value
+                     for move in legal_moves:
+                         node.children[move] = Node(priors[encode_move(move)])
+             for visited in reversed(path):
+--- a/chess_ai/search/node.py (main 98657ae)
++++ b/chess_ai/search/node.py (local)
+@@ -4,6 +4,10 @@
+         self.visit_count = 0
+         self.value_sum = 0.0
+         self.children = {}
++        # Network value of this node's position, side-to-move perspective,
++        # recorded when the node is expanded (None until then). Used only by
++        # the experimental parent-FPU / Q-shrinkage selection options.
++        self.raw_value = None
+ 
+     @property
+     def value(self):
+--- a/chess_ai/training/selfplay.py (main 98657ae)
++++ b/chess_ai/training/selfplay.py (local)
+@@ -10,7 +10,7 @@
+                    max_plies=240, temperature_moves=12,
+                    dirichlet_alpha=0.3, dirichlet_epsilon=0.20,
+                    opening_memory=None, start_fen=None,
+-                   exclude_truncated=False):
++                   exclude_truncated=False, mcts_kwargs=None):
+     """Play one MUSE self-play game.
+ 
+     Opening experience is recorded only when the game reaches a rules-defined
+@@ -27,7 +27,8 @@
+         if board.is_game_over(claim_draw=True):
+             break
+         search = MCTS(model, device, simulations, c_puct,
+-                      dirichlet_alpha, dirichlet_epsilon)
++                      dirichlet_alpha, dirichlet_epsilon,
++                      **(mcts_kwargs or {}))
+         temp = 1.0 if ply < temperature_moves else 0.05
+         probs, _ = search.run(board, add_root_noise=True, temperature=temp)
+         if not probs:
+--- a/tests/test_mcts_selfplay.py (main 98657ae)
++++ b/tests/test_mcts_selfplay.py (local)
+@@ -70,3 +70,46 @@
+                                       temperature_moves=2, exclude_truncated=True)
+     assert samples2 == []
+     assert not board2.is_game_over(claim_draw=True)
++
++
++class TurnValueModel:
++    """Value +0.9 for White to move, -0.9 for Black to move (raw, stm view)."""
++    def eval(self):
++        return self
++    def __call__(self, x):
++        n = x.shape[0]
++        white_to_move = x[:, 12].mean(dim=(1, 2)) > 0.5
++        values = torch.where(white_to_move,
++                             torch.full((n,), 0.9), torch.full((n,), -0.9))
++        return torch.zeros((n, ACTION_SIZE), dtype=torch.float32), values
++
++
++def test_parent_fpu_spreads_first_visits():
++    board = chess.Board("5k2/2R5/8/8/8/3K4/8/8 w - - 6 4")
++    # Visited children have Q_root=+0.9, so with implicit unvisited Q=0 the
++    # search repeats the first move; parent FPU (+0.9) makes unvisited
++    # children competitive and spreads first visits.
++    _, root_a = MCTS(TurnValueModel(), simulations=8).run(board)
++    visited_a = sum(1 for c in root_a.children.values() if c.visit_count)
++    _, root_b = MCTS(TurnValueModel(), simulations=8, fpu_parent=True).run(board)
++    visited_b = sum(1 for c in root_b.children.values() if c.visit_count)
++    assert visited_a == 1
++    assert visited_b > visited_a
++
++
++def test_forced_playouts_minimum_visits():
++    board = chess.Board("8/8/8/4k3/8/3K4/8/8 w - - 0 1")  # 8 king moves
++    _, root = MCTS(UniformModel(), simulations=32,
++                   forced_playouts_k=2.0).run(board)
++    # target = ceil(sqrt(2 * 0.125 * 32)) = 3 per root child
++    assert all(c.visit_count >= 3 for c in root.children.values())
++    assert sum(c.visit_count for c in root.children.values()) == 32
++
++
++def test_selfplay_mcts_kwargs_plumbing():
++    np.random.seed(17)
++    samples, final = play_self_game(
++        UniformModel(), "cpu", simulations=8, max_plies=6,
++        temperature_moves=2, mcts_kwargs={"forced_playouts_k": 2.0})
++    assert final.ply() == 6
++    assert len(samples) == 6

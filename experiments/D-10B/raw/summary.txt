@@ -1,0 +1,120 @@
+games=12 reproduced=12
+threefold=10
+
+Q_black seed1 plies=31 occ=[20, 28] claim=anticipatory_claim_move claim_moves=['Kb2'] final_occ=2 matdiff=9
+ moves: Ke6 Kf3 Qf6+ Ke3 Kf7 Kd2 Kf8 Kc1 Qg5+ Kd1 Qg4+ Kc1 Kg8 Kb2 Kh8 Ka1 Kg8 Kb1 Kh8 Kb2 Kg8 Ka1 Kh8 Ka2 Kg8 Kb3 Kh8 Kb2 Kg8 Ka1 Kh8
+ final_cycle: 8 Kg8 Ka1 Kh8 Ka2 Kg8 Kb3 Kh8 Kb2 {'adv:K': 4, 'def:K': 4} checks 0
+ full_segment: 8 {'adv:K': 4, 'def:K': 4} checks 0
+ adv major total 3/16 adv plies, adv checks 3
+  ply20 chosen=Kg8(K) kingPrior=0.4148 majorPrior=0.5852 kingVis=7 majorVis=25 checks=[{'san': 'Qe2+', 'prior': 0.0325, 'visits': 1, 'q_root': -0.5495}, {'san': 'Qg7+', 'prior': 0.0138, 'visits': 1, 'q_root': -0.4197}, {'san': 'Qg2+', 'prior': 0.0045, 'visits': 1, 'q_root': -0.4701}, {'san': 'Qb4+', 'prior': 0.0003, 'visits': 1, 'q_root': -0.634}, {'san': 'Qd4+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.6288}]
+  ply22 chosen=Kh8(K) kingPrior=0.6664 majorPrior=0.3335 kingVis=12 majorVis=20 checks=[{'san': 'Qd1+', 'prior': 0.0312, 'visits': 1, 'q_root': -0.5089}, {'san': 'Qd4+', 'prior': 0.0272, 'visits': 1, 'q_root': -0.6796}, {'san': 'Qg1+', 'prior': 0.0142, 'visits': 1, 'q_root': -0.6253}, {'san': 'Qg7+', 'prior': 0.0063, 'visits': 1, 'q_root': -0.4516}, {'san': 'Qa4+', 'prior': 0.0, 'visits': 0, 'q_root': None}]
+  ply24 chosen=Kg8(K) kingPrior=0.4156 majorPrior=0.5843 kingVis=8 majorVis=24 checks=[{'san': 'Qe6+', 'prior': 0.0292, 'visits': 1, 'q_root': -0.7604}, {'san': 'Qe2+', 'prior': 0.0137, 'visits': 1, 'q_root': -0.6612}, {'san': 'Qc4+', 'prior': 0.0012, 'visits': 1, 'q_root': -0.8041}, {'san': 'Qg2+', 'prior': 0.0009, 'visits': 1, 'q_root': -0.6711}, {'san': 'Qg8+', 'prior': 0.0002, 'visits': 1, 'q_root': -0.6417}, {'san': 'Qa4+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.6491}]
+  ply26 chosen=Kh8(K) kingPrior=0.6843 majorPrior=0.3156 kingVis=12 majorVis=20 checks=[{'san': 'Qd1+', 'prior': 0.0622, 'visits': 1, 'q_root': -0.6498}, {'san': 'Qg3+', 'prior': 0.048, 'visits': 1, 'q_root': -0.6757}, {'san': 'Qh3+', 'prior': 0.0396, 'visits': 1, 'q_root': -0.6276}, {'san': 'Qf3+', 'prior': 0.0231, 'visits': 1, 'q_root': -0.5209}, {'san': 'Qe6+', 'prior': 0.021, 'visits': 1, 'q_root': -0.6938}, {'san': 'Qa4+', 'prior': 0.0137, 'visits': 1, 'q_root': -0.675}, {'san': 'Qc4+', 'prior': 0.0004, 'visits': 1, 'q_root': -0.8153}, {'san': 'Qb4+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.7505}]
+
+Q_black seed2 plies=28 occ=[21, 25] claim=anticipatory_claim_move claim_moves=['Kf8'] final_occ=2 matdiff=9
+ moves: Ke7 Kf4 Kd6 Kf5 Ke7 Kg4 Kd6 Kf5 Ke7 Ke5 Qa5+ Kf4 Kd6 Kf3 Qa4 Kf2 Ke6 Kf3 Kf7 Kf2 Kf8 Kf3 Kg7 Kf2 Kf8 Kf3 Kg7 Kf2
+ final_cycle: 4 Kf3 Kg7 Kf2 Kf8 {'def:K': 2, 'adv:K': 2} checks 0
+ full_segment: 4 {'def:K': 2, 'adv:K': 2} checks 0
+ adv major total 2/14 adv plies, adv checks 1
+  ply22 chosen=Kg7(K) kingPrior=0.7374 majorPrior=0.2627 kingVis=11 majorVis=21 checks=[{'san': 'Qa3+', 'prior': 0.0137, 'visits': 1, 'q_root': -0.5269}, {'san': 'Qb3+', 'prior': 0.0106, 'visits': 1, 'q_root': -0.5863}, {'san': 'Qa8+', 'prior': 0.0024, 'visits': 1, 'q_root': -0.5824}, {'san': 'Qd1+', 'prior': 0.0021, 'visits': 1, 'q_root': -0.4712}, {'san': 'Qe4+', 'prior': 0.0019, 'visits': 1, 'q_root': -0.4983}, {'san': 'Qc6+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.5205}, {'san': 'Qg4+', 'prior': 0.0, 'visits': 1, 'q_root': -0.5099}, {'san': 'Qf4+', 'prior': 0.0, 'visits': 1, 'q_root': -0.3435}]
+  ply24 chosen=Kf8(K) kingPrior=0.7899 majorPrior=0.2103 kingVis=12 majorVis=20 checks=[{'san': 'Qf4+', 'prior': 0.0331, 'visits': 1, 'q_root': -0.2303}, {'san': 'Qh4+', 'prior': 0.0164, 'visits': 1, 'q_root': -0.4124}, {'san': 'Qa2+', 'prior': 0.0036, 'visits': 1, 'q_root': -0.584}, {'san': 'Qc2+', 'prior': 0.0035, 'visits': 1, 'q_root': -0.672}, {'san': 'Qd4+', 'prior': 0.0024, 'visits': 1, 'q_root': -0.6257}, {'san': 'Qa7+', 'prior': 0.0004, 'visits': 0, 'q_root': None}]
+
+R_white seed1 plies=38 occ=[23, 35] claim=anticipatory_claim_move claim_moves=['Rc7'] final_occ=1 matdiff=5
+ moves: Rc1 Ke6 Rc6+ Ke5 Kc3 Ke4 Kd2 Kf3 Kc3 Kf2 Kd2 Kg1 Kc3 Kf1 Kd2 Kf2 Kc3 Kg1 Rc7 Kf1 Kd2 Kg2 Kc3 Kh2 Kd2 Kg3 Kc3 Kf3 Kd2 Kf2 Kc3 Kg1 Kd2 Kg2 Kc3 Kh2 Rd7 Kg2
+ final_cycle: 12 Kh2 Kd2 Kg3 Kc3 Kf3 Kd2 Kf2 Kc3 Kg1 Kd2 Kg2 Kc3 {'def:K': 6, 'adv:K': 6} checks 0
+ full_segment: 12 {'def:K': 6, 'adv:K': 6} checks 0
+ adv major total 4/19 adv plies, adv checks 1
+  ply24 chosen=Kd2(K) kingPrior=0.7276 majorPrior=0.2724 kingVis=28 majorVis=4 checks=[{'san': 'Rh7+', 'prior': 0.0123, 'visits': 0, 'q_root': None}]
+  ply26 chosen=Kc3(K) kingPrior=0.8526 majorPrior=0.1475 kingVis=32 majorVis=0 checks=[{'san': 'Rg7+', 'prior': 0.0209, 'visits': 0, 'q_root': None}, {'san': 'Rc3+', 'prior': 0.0, 'visits': 0, 'q_root': None}]
+  ply28 chosen=Kd2(K) kingPrior=0.6469 majorPrior=0.353 kingVis=27 majorVis=5 checks=[{'san': 'Rf7+', 'prior': 0.0641, 'visits': 0, 'q_root': None}]
+  ply30 chosen=Kc3(K) kingPrior=0.7412 majorPrior=0.2587 kingVis=32 majorVis=0 checks=[{'san': 'Rf7+', 'prior': 0.0447, 'visits': 0, 'q_root': None}]
+  ply32 chosen=Kd2(K) kingPrior=0.7097 majorPrior=0.2904 kingVis=27 majorVis=5 checks=[{'san': 'Rg7+', 'prior': 0.0177, 'visits': 0, 'q_root': None}]
+  ply34 chosen=Kc3(K) kingPrior=0.7896 majorPrior=0.2105 kingVis=23 majorVis=9 checks=[{'san': 'Rg7+', 'prior': 0.0072, 'visits': 0, 'q_root': None}]
+
+R_white seed2 plies=14 occ=[7, 11] claim=anticipatory_claim_move claim_moves=['Kc3'] final_occ=2 matdiff=5
+ moves: Rc1 Ke6 Rc6+ Kf7 Rc7+ Kf8 Kc3 Ke8 Kd2 Kf8 Kc3 Ke8 Kd2 Kf8
+ final_cycle: 4 Ke8 Kd2 Kf8 Kc3 {'def:K': 2, 'adv:K': 2} checks 0
+ full_segment: 4 {'def:K': 2, 'adv:K': 2} checks 0
+ adv major total 3/7 adv plies, adv checks 2
+  ply8 chosen=Kd2(K) kingPrior=0.7758 majorPrior=0.2243 kingVis=29 majorVis=3 checks=[{'san': 'Re7+', 'prior': 0.012, 'visits': 0, 'q_root': None}, {'san': 'Rc8+', 'prior': 0.0021, 'visits': 0, 'q_root': None}]
+  ply10 chosen=Kc3(K) kingPrior=0.8134 majorPrior=0.1865 kingVis=32 majorVis=0 checks=[{'san': 'Rc8+', 'prior': 0.0358, 'visits': 0, 'q_root': None}, {'san': 'Rf7+', 'prior': 0.0148, 'visits': 0, 'q_root': None}]
+
+R_black seed1 plies=51 occ=[40, 48] claim=anticipatory_claim_move claim_moves=['Kb2'] final_occ=2 matdiff=5
+ moves: Kc5 Ke3 Rd7 Ke4 Kb5 Ke3 Rd8 Ke2 Rg8 Kd3 Rg5 Kc3 Rg4 Kd2 Kc5 Ke3 Kb5 Ke2 Kc5 Kf1 Kb5 Kf2 Kc5 Ke2 Kb5 Kd3 Kc5 Kd2 Kb5 Kc3 Kc5 Kc2 Kb5 Kb2 Kc5 Ka1 Kb5 Kb1 Kc5 Kb2 Kb5 Ka1 Kc5 Ka2 Kb5 Kb3 Kc5 Kb2 Kb5 Ka1 Kc5
+ final_cycle: 8 Kb5 Ka1 Kc5 Ka2 Kb5 Kb3 Kc5 Kb2 {'adv:K': 4, 'def:K': 4} checks 0
+ full_segment: 8 {'adv:K': 4, 'def:K': 4} checks 0
+ adv major total 5/26 adv plies, adv checks 0
+  ply40 chosen=Kb5(K) kingPrior=0.8336 majorPrior=0.1663 kingVis=21 majorVis=11 checks=[{'san': 'Rg2+', 'prior': 0.0051, 'visits': 1, 'q_root': -0.6534}, {'san': 'Rb4+', 'prior': 0.0004, 'visits': 1, 'q_root': -0.7679}]
+  ply42 chosen=Kc5(K) kingPrior=0.827 majorPrior=0.173 kingVis=19 majorVis=13 checks=[{'san': 'Ra4+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.523}, {'san': 'Rg1+', 'prior': 0.0, 'visits': 0, 'q_root': None}]
+  ply44 chosen=Kb5(K) kingPrior=0.8531 majorPrior=0.1469 kingVis=19 majorVis=13 checks=[{'san': 'Rg2+', 'prior': 0.0339, 'visits': 1, 'q_root': -0.7846}, {'san': 'Ra4+', 'prior': 0.0004, 'visits': 1, 'q_root': -0.752}]
+  ply46 chosen=Kc5(K) kingPrior=0.7085 majorPrior=0.2915 kingVis=20 majorVis=12 checks=[{'san': 'Rg3+', 'prior': 0.0896, 'visits': 1, 'q_root': -0.4298}, {'san': 'Rb4+', 'prior': 0.035, 'visits': 1, 'q_root': -0.7115}]
+
+R_black seed2 plies=33 occ=[22, 28] claim=anticipatory_claim_move claim_moves=['Kb2'] final_occ=1 matdiff=5
+ moves: Rg8 Ke3 Ke6 Kd3 Kf7 Kc3 Kf8 Kd2 Kg7 Kc3 Kf6 Kd2 Rh8 Kc3 Kg5 Kd2 Kg4 Kc3 Rd8 Kc2 Rg8 Kb2 Rh8 Ka1 Rd8 Kb1 Rg8 Kb2 Rh8 Ka1 Rd8 Ka2 Rg8
+ final_cycle: 6 Rh8 Ka1 Rd8 Kb1 Rg8 Kb2 {'adv:R': 3, 'def:K': 3} checks 0
+ full_segment: 6 {'adv:R': 3, 'def:K': 3} checks 0
+ adv major total 10/17 adv plies, adv checks 0
+  ply22 chosen=Rh8(R) kingPrior=0.2154 majorPrior=0.7845 kingVis=8 majorVis=24 checks=[{'san': 'Rb8+', 'prior': 0.01, 'visits': 1, 'q_root': -0.5212}]
+  ply24 chosen=Rd8(R) kingPrior=0.0996 majorPrior=0.9002 kingVis=8 majorVis=24 checks=[{'san': 'Ra8+', 'prior': 0.047, 'visits': 1, 'q_root': -0.5409}, {'san': 'Rh1+', 'prior': 0.0003, 'visits': 1, 'q_root': -0.4632}]
+  ply26 chosen=Rg8(R) kingPrior=0.1215 majorPrior=0.8784 kingVis=8 majorVis=24 checks=[{'san': 'Rb8+', 'prior': 0.1084, 'visits': 1, 'q_root': -0.5599}, {'san': 'Rd1+', 'prior': 0.012, 'visits': 1, 'q_root': -0.5517}]
+
+QR_white seed1 plies=39 occ=[32, 36] claim=anticipatory_claim_move claim_moves=['Rf2+'] final_occ=2 matdiff=4
+ moves: Qe1+ Kd6 Qd2 Ke7 Qe3+ Kd6 Qa7 Ke6 Kc3 Kf6 Kd2 Kg5 Kc3 Kg4 Kd2 Rg1 Kc3 Rf1 Kd2 Rg1 Kc3 Rf1 Qg7+ Kf5 Kd2 Rf2+ Kc3 Rf1 Qf6+ Kg4 Kd2 Rf2+ Kc3 Rf3+ Kd2 Rf2+ Kc3 Rf3+ Kd2
+ final_cycle: 4 Kc3 Rf3+ Kd2 Rf2+ {'adv:K': 2, 'def:R': 2} checks 2
+ full_segment: 4 {'adv:K': 2, 'def:R': 2} checks 2
+ adv major total 6/20 adv plies, adv checks 4
+  ply32 chosen=Kc3(K) kingPrior=1.0001 majorPrior=0.0 kingVis=32 majorVis=0 checks=[]
+  ply34 chosen=Kd2(K) kingPrior=0.9804 majorPrior=0.0197 kingVis=32 majorVis=0 checks=[{'san': 'Qxf3+', 'prior': 0.0197, 'visits': 0, 'q_root': None}]
+
+QR_white seed2 plies=54 occ=[47, 51] claim=anticipatory_claim_move claim_moves=['Qg2'] final_occ=1 matdiff=9
+ moves: Qc1 Rh4 Qd1 Rg4 Qc1 Kd6 Qd2 Ke7 Qe3+ Kd6 Qe2 Kc7 Qf1 Kb6 Qg2 Ka5 Kc3 Ka4 Kd2 Ka3 Kc3 Rg3+ Kd2 Kb4 Qh2 Kb3 Qxg3+ Kb2 Ke3 Ka1 Kd2 Kb2 Ke3 Ka1 Qg2 Kb1 Kd2 Kb2 Ke3+ Kb1 Ke2 Kb2 Kf1+ Ka1 Kf2 Kb2 Ke2 Kb1 Qh1+ Kb2 Qg2 Kb1 Qh3 Kb2
+ final_cycle: 4 Kb1 Qh1+ Kb2 Qg2 {'def:K': 2, 'adv:Q': 2} checks 1
+ full_segment: 4 {'def:K': 2, 'adv:Q': 2} checks 1
+ adv major total 14/27 adv plies, adv checks 5
+  ply48 chosen=Qh1+(Q) kingPrior=0.1494 majorPrior=0.8504 kingVis=1 majorVis=31 checks=[{'san': 'Qh1+', 'prior': 0.2184, 'visits': 13, 'q_root': 0.4679}, {'san': 'Qg6+', 'prior': 0.0948, 'visits': 6, 'q_root': 0.4766}, {'san': 'Qf1+', 'prior': 0.0391, 'visits': 0, 'q_root': None}, {'san': 'Qb7+', 'prior': 0.0191, 'visits': 0, 'q_root': None}, {'san': 'Qg1+', 'prior': 0.0117, 'visits': 0, 'q_root': None}, {'san': 'Qe4+', 'prior': 0.0073, 'visits': 0, 'q_root': None}]
+  ply50 chosen=Qg2(Q) kingPrior=0.2577 majorPrior=0.7424 kingVis=9 majorVis=23 checks=[{'san': 'Qb7+', 'prior': 0.0261, 'visits': 0, 'q_root': None}, {'san': 'Qb1+', 'prior': 0.0225, 'visits': 0, 'q_root': None}, {'san': 'Qc1+', 'prior': 0.0015, 'visits': 0, 'q_root': None}, {'san': 'Qa1+', 'prior': 0.0002, 'visits': 0, 'q_root': None}, {'san': 'Qh8+', 'prior': 0.0, 'visits': 0, 'q_root': None}]
+
+QR_black seed1 plies=37 occ=[22, 34] claim=anticipatory_claim_move claim_moves=['Ke7'] final_occ=2 matdiff=-5
+ moves: Kc6 Ke3 Kb5 Ke2 Qd3+ Kxd3 Kc5 Rd8 Kb5 Kd4 Kb4 Rg8 Kb3 Kc5 Ka2 Kc6 Kb3 Kc7 Ka2 Kd6 Kb3 Ke7 Ka2 Kf7 Kb3 Ke6 Ka2 Ke7 Kb3 Kf7 Ka2 Ke6 Kb3 Ke7 Ka2 Kf7 Kb3
+ final_cycle: 12 Ka2 Kf7 Kb3 Ke6 Ka2 Ke7 Kb3 Kf7 Ka2 Ke6 Kb3 Ke7 {'adv:K': 6, 'def:K': 6} checks 0
+ full_segment: 12 {'adv:K': 6, 'def:K': 6} checks 0
+ adv major total 1/19 adv plies, adv checks 1
+  ply22 chosen=Ka2(K) kingPrior=0.9999 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+  ply24 chosen=Kb3(K) kingPrior=1.0 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+  ply26 chosen=Ka2(K) kingPrior=0.9999 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+  ply28 chosen=Kb3(K) kingPrior=1.0 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+  ply30 chosen=Ka2(K) kingPrior=1.0001 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+  ply32 chosen=Kb3(K) kingPrior=1.0 majorPrior=0 kingVis=32 majorVis=0 checks=[]
+
+QR_black seed2 plies=51 occ=[44, 48] claim=anticipatory_claim_move claim_moves=['Ka1'] final_occ=2 matdiff=4
+ moves: Kc5 Ke3 Qg5+ Ke2 Kb5 Rd8 Kc5 Rg8 Kb5 Kf1 Qg4 Kf2 Kc5 Kf1 Kb5 Ke1 Kc5 Kd2 Kb5 Kc3 Kc5 Kc2 Kb5 Kb2 Kc5 Ka1 Kb5 Ka2 Kc5 Kb2 Kb5 Ka1 Kc5 Ka2 Kb5 Kb3 Kc5 Rh8 Kb5 Kb2 Kc5 Ka1 Kb5 Re8 Kc5 Kb2 Kb5 Ka1 Kc5 Kb2 Kb5
+ final_cycle: 4 Kc5 Kb2 Kb5 Ka1 {'adv:K': 2, 'def:K': 2} checks 0
+ full_segment: 4 {'adv:K': 2, 'def:K': 2} checks 0
+ adv major total 2/26 adv plies, adv checks 1
+  ply44 chosen=Kc5(K) kingPrior=0.6631 majorPrior=0.3366 kingVis=12 majorVis=20 checks=[{'san': 'Qd1+', 'prior': 0.0283, 'visits': 1, 'q_root': -0.5238}, {'san': 'Qg7+', 'prior': 0.0126, 'visits': 1, 'q_root': -0.6067}, {'san': 'Qa4+', 'prior': 0.0008, 'visits': 1, 'q_root': -0.6122}, {'san': 'Qd4+', 'prior': 0.0007, 'visits': 1, 'q_root': -0.6456}, {'san': 'Qg1+', 'prior': 0.0001, 'visits': 1, 'q_root': -0.6647}]
+  ply46 chosen=Kb5(K) kingPrior=0.7969 majorPrior=0.2033 kingVis=15 majorVis=17 checks=[{'san': 'Qg2+', 'prior': 0.0198, 'visits': 1, 'q_root': -0.6573}, {'san': 'Qg7+', 'prior': 0.0072, 'visits': 1, 'q_root': -0.7496}, {'san': 'Qe2+', 'prior': 0.0022, 'visits': 1, 'q_root': -0.7693}, {'san': 'Qd4+', 'prior': 0.0001, 'visits': 0, 'q_root': None}, {'san': 'Qb4+', 'prior': 0.0, 'visits': 0, 'q_root': None}]
+
+=== AGGREGATE final cycles ===
+adv major moves in final cycle =0 : 8 / 10
+checks in final cycle =0 : 8 / 10
+only kings move in final cycle: 7 / 10
+adv plies in final cycles: 33
+ chosen king: 28
+ chosen major: 5
+ mean king prior mass: 0.7052
+ mean major prior mass: 0.2948
+ mean king visits/32: 20.85
+ mean major visits/32: 11.15
+check candidates at those plies: 84 with 0 visits: 26
+ check prior median-ish sorted: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0001, 0.0002, 0.0002, 0.0003, 0.0003, 0.0004, 0.0004, 0.0004, 0.0004, 0.0007, 0.0008, 0.0009, 0.0012, 0.0015, 0.0019, 0.0021, 0.0021, 0.0022, 0.0024, 0.0024, 0.0035, 0.0036, 0.0045, 0.0051, 0.0063, 0.0072, 0.0072, 0.0073, 0.01, 0.0106, 0.0117, 0.012, 0.012, 0.0123, 0.0126, 0.0137, 0.0137, 0.0137, 0.0138, 0.0142, 0.0148, 0.0164, 0.0177, 0.0191, 0.0197, 0.0198, 0.0209, 0.021, 0.0225, 0.0231, 0.0261, 0.0272, 0.0283, 0.0292, 0.0312, 0.0325, 0.0331, 0.0339, 0.035, 0.0358, 0.0391, 0.0396, 0.0447, 0.047, 0.048, 0.0622, 0.0641, 0.0896, 0.0948, 0.1084, 0.2184]
+ check visits sorted: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 6, 13]
+Q_black 1 両キング往復型（優勢駒固定）
+Q_black 2 両キング往復型（優勢駒固定）
+R_white 1 両キング往復型（優勢駒固定）
+R_white 2 両キング往復型（優勢駒固定）
+R_black 1 両キング往復型（優勢駒固定）
+R_black 2 優勢駒往復含む型
+QR_white 1 その他
+QR_white 2 優勢駒チェック含む反復型
+QR_black 1 両キング往復型（優勢駒固定）
+QR_black 2 両キング往復型（優勢駒固定）
