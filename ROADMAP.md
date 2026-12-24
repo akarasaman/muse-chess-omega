@@ -1,14 +1,19 @@
 # OMEGA Research Roadmap
 
-> Canonical index for research Phases. Detailed instructions and evidence live in linked GitHub Issues and experiment reports.
+> Canonical index for research Phases. Detailed instructions, decisions, and evidence live in linked GitHub Issues and experiment reports.
 
 ## Operating model
 
 - GitHub Issues are the durable source of truth for objectives, constraints, protocol, decisions, and completion evidence.
-- Each Phase uses a dedicated branch: `phase/<phase-id>-<slug>`.
-- Each Phase ends with a PR linked to its Issue. Human review is required before merge.
-- Phase status and scientific evidence status are separate concepts.
-- Do not infer success from a lower loss or a higher decisive-game rate alone.
+- Every material Phase has one canonical Issue containing enough instructions to resume without chat history.
+- Before work, read the Phase Issue and the latest ROADMAP from `main`; verify dependencies and repository state.
+- Each Phase uses a dedicated branch: `phase/<phase-id>-<slug>`, created from current `main` after dependencies are satisfied.
+- Freeze experimental criteria, configuration, and seeds before observing outcomes. Any later change is a separately versioned protocol.
+- Record code commit, configuration, seeds, device, gpu_name, cuda_available, runtime_environment, games_per_minute, sample counts, terminal reasons, artifacts, and deviations.
+- If another Issue needs modification, audit it and propose exact changes first. Apply them only after explicit user approval.
+- Each Phase ends with a PR linked to its Issue. Human review and explicit human merge are required; never auto-merge.
+- Phase workflow status and scientific evidence status are separate concepts.
+- Do not infer success from lower loss or a higher decisive-game rate alone.
 
 ## Phase status
 
@@ -33,36 +38,38 @@ Use these labels in reports and decisions, not as substitutes for Phase status:
 
 ## Research ID policy and crosswalk
 
-Completed historical experiment IDs are immutable. A planning collision is resolved by renumbering only the unstarted roadmap items; historical reports and completed experiment IDs must not be renamed.
+Completed historical experiment IDs are immutable. Only unstarted roadmap plans are renumbered to resolve planning collisions. Do not rename or rewrite completed historical experiment records.
 
 | Identifier | Meaning | Status / mapping |
 |---|---|---|
-| D-22 (historical) | Diversification learning experiment | COMPLETED; retain the original ID |
-| D-23 (historical) | Previously completed experiment record | COMPLETED; retain the original ID |
-| D-26 | Stratified start-position generation and Target-distribution bias audit | Formerly planned as D-22 / Issue #5 |
-| D-27 | Value discrimination and generalization evaluation | Formerly planned as D-23 |
-| D-28 | History-aware input experiment | Formerly planned as D-24 |
-| D-29 | Measure effects on Policy and MCTS | Formerly planned as D-25 |
+| D-22 (historical) | Completed historical diversification experiment | COMPLETED; retain original ID |
+| D-23 (historical) | Completed historical experiment record | COMPLETED; retain original ID |
+| D-26 / Issue #5 | Stratified start-position generation and Target-distribution bias audit | COMPLETED |
+| D-27 / Issue #7 | Placement-selection audit: evaluate diversity and decisiveness separately | PLANNED; next research experiment |
+| D-30 | Value discrimination and generalization evaluation (old unstarted D-27) | PLANNED |
+| D-31 | History-aware input experiment (old unstarted D-28) | PLANNED |
+| D-32 | Measure effects on Policy and MCTS (old unstarted D-29) | PLANNED |
 
-The historical D-23 entry above is intentionally not conflated with the former roadmap-only planned D-23. Refer to the original completed experiment record for its detailed title and evidence.
+Clarification: old D-28 and old D-29 were unstarted roadmap plans, not historical completed experiments. They are renumbered to D-31 and D-32 respectively. Historical D-22 and D-23 remain unchanged.
 
 ## Current roadmap
 
 | Phase | Objective | Status | Depends on |
 |---|---|---|---|
-| [Phase 0 / #4](https://github.com/akarasaman/muse-chess-omega/issues/4) | Install Issue-driven Research Control | ACTIVE | — |
-| [D-26 / #5](https://github.com/akarasaman/muse-chess-omega/issues/5) | Stratified start-position generation and distribution audit | PLANNED | Phase 0 |
-| D-27 | Value discrimination and generalization evaluation | PLANNED | D-26 |
-| D-28 | History-aware input experiment | PLANNED | D-27 |
-| D-29 | Measure effects on Policy and MCTS | PLANNED | D-27, D-28 |
-| Normal-start evaluation | Independent evaluation from standard initial positions | PLANNED | D-29 |
+| [Phase 0 / #4](https://github.com/akarasaman/muse-chess-omega/issues/4) | Install Issue-driven Research Control | COMPLETED | — |
+| [D-26 / #5](https://github.com/akarasaman/muse-chess-omega/issues/5) | Stratified start-position generation and Target-distribution bias audit | COMPLETED | Phase 0 |
+| [Phase 1 / #8](https://github.com/akarasaman/muse-chess-omega/issues/8) | Research ID realignment and Issue-driven operating protocol | ACTIVE | Phase 0, D-26 |
+| [D-27 / #7](https://github.com/akarasaman/muse-chess-omega/issues/7) | Placement-selection audit (diversity vs decisiveness) | PLANNED | D-26, Phase 1 |
+| D-30 | Value discrimination and generalization evaluation | PLANNED | D-27 |
+| D-31 | History-aware input experiment | PLANNED | D-30 |
+| D-32 | Measure effects on Policy and MCTS | PLANNED | D-30, D-31 |
+| Normal-start evaluation | Independent evaluation from standard initial positions | PLANNED | D-32 |
 
 ## Current research baseline
 
-- D-19: Target distribution constrains Value scale, while Readout/generalization deficiencies remain.
-- D-20: Adding 48 guarantee-6 games did not guarantee better target distribution; nonzero-label rate was 21.0%.
-- D-21A: Six randomized start positions, 48 games: advantaged side 19 wins, 27 draws, 2 truncations; nonzero-label rate 33.3%. Group rates ranged from 9.5% to 81.5%.
-- D-15 onward self-play generation described in the current record ran on the current VM CPU, not Colab or CUDA; 48 games took approximately 8–11 minutes.
+- D-26: six D-21A start positions, eight games each (48 total); advantaged side 13 wins, 33 draws, 0 losses, 2 truncations; 46 saved games / 1530 samples; nonzero-label rate 18.5% (D-21A: 33.3%); material reversals 0.
+- D-26 conclusion: stratification did not stabilize the Target distribution in this small 48-game / six-position audit. Decisive games were concentrated in div3. Do not adopt the protocol on this evidence; position and seed dependence remain. This is an observed result for the tested positions, not a general claim.
+- D-15 onward self-play generation described in the current record ran on the current VM CPU, not Colab or CUDA; record actual runtime for each new run.
 
 ## Global constraints
 
@@ -72,6 +79,7 @@ The historical D-23 entry above is intentionally not conflated with the former r
 - Self-play is the default source of Policy/Value targets. The explicitly approved board-derived Material auxiliary target is the narrow exception.
 - Record code commit, configuration, seeds, device/runtime, data split, termination reasons, and artifact locations for every experiment.
 - Record negative results and corrections; do not silently rewrite historical conclusions.
+- Do not adopt D-27 placement-selection for training until its audit is completed, reviewed, and separately approved.
 
 ## Updating this roadmap
 
